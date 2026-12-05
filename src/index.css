@@ -1,0 +1,47 @@
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "tailwindcss";
+
+/* Tokens de diseño (boceto confirmado 2026-12-05). Generan utilidades: bg-surface, text-ink-muted, rounded-card, shadow-card… */
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  --color-ink: #23263b;
+  --color-ink-soft: #383c4e;
+  --color-ink-muted: #4b5060;
+  --color-ink-faint: #5e6372;
+  --color-ink-accent: #2b3a67;
+
+  --color-canvas: #f7f8fa;
+  --color-surface: #ffffff;
+  --color-sidebar: #eceef2;
+  --color-chat: #fbfbfc;
+  --color-control: #eef0f3;
+  --color-track: #e1e4ea;
+  --color-line: #e4e6eb;
+
+  --color-chart-blue: #6aaef0;
+  --color-chart-yellow: #e9d35b;
+  --color-chart-pink: #ebb3bc;
+  --color-select: #f2f7fe;
+
+  --color-alert: #b42318;
+  --color-alert-bg: #fbe4e4;
+  --color-warn: #e9a23b;
+  --color-notice-bg: #fff6db;
+  --color-notice-ink: #6b4e00;
+  --color-review-bg: #f7dde1;
+  --color-review-ink: #7a2e3a;
+
+  --radius-card: 16px;
+  --radius-panel: 18px;
+
+  --shadow-card: 0 1px 2px rgb(35 38 59 / 0.05), 0 6px 20px rgb(35 38 59 / 0.05);
+  --shadow-pill: 0 1px 3px rgb(35 38 59 / 0.08);
+}
+
+html, body, #root { height: 100%; }
+body { margin: 0; background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+button { cursor: pointer; }
