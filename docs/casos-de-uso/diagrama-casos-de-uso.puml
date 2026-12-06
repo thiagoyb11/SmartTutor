@@ -1,0 +1,104 @@
+@startuml diagrama-casos-de-uso
+' SmartTutor v1 — Diagrama de casos de uso
+' Fichas: docs/casos-de-uso/fichas/
+!pragma layout elk
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #1E2A44
+  ArrowColor #1E2A44
+}
+skinparam actor {
+  BorderColor #1E2A44
+}
+skinparam rectangle {
+  BorderColor #8A94A6
+}
+
+actor "Estudiante" as EST
+actor "Agente IA\n(Claude Code + study-skills)" as AGT <<sistema externo>>
+
+rectangle "SmartTutor v1" {
+
+  package "Materias" {
+    usecase "CU-01\nCrear materia" as CU01
+    usecase "CU-02\nInicializar plan de estudio" as CU02
+    usecase "CU-16\nConsultar lectura" as CU16
+  }
+
+  package "Estudio" {
+    usecase "CU-04\nEstudiar siguiente paso" as CU04
+    usecase "CU-05\nRealizar repasos espaciados" as CU05
+    usecase "CU-06\nEstudiar subtema" as CU06
+    usecase "CU-07\nRendir revancha" as CU07
+    usecase "CU-08\nRendir quiz intermedio" as CU08
+    usecase "CU-09\nRendir examen final" as CU09
+    usecase "CU-10\nRealizar repaso dirigido" as CU10
+    usecase "CU-11\nResponder cuestionario" as CU11
+    usecase "CU-12\nPracticar con quiz suelto" as CU12
+    usecase "CU-13\nPausar y reanudar estudio" as CU13
+  }
+
+  package "Tutor" {
+    usecase "CU-14\nConsultar al tutor" as CU14
+    usecase "CU-15\nPedir pista" as CU15
+  }
+
+  package "Seguimiento" {
+    usecase "CU-17\nConsultar resumen de la materia" as CU17
+    usecase "CU-18\nConsultar calendario" as CU18
+    usecase "CU-19\nRegistrar fecha de examen" as CU19
+  }
+
+  package "Configuración" {
+    usecase "CU-03\nConfigurar agente" as CU03
+  }
+}
+
+' --- Estudiante (actor principal) ---
+EST -- CU01
+EST -- CU02
+EST -- CU03
+EST -- CU04
+EST -- CU10
+EST -- CU12
+EST -- CU13
+EST -- CU14
+EST -- CU16
+EST -- CU17
+EST -- CU18
+
+' --- Agente IA (actor secundario) ---
+CU02 -- AGT
+CU03 -- AGT
+CU04 -- AGT
+CU06 -- AGT
+CU07 -- AGT
+CU10 -- AGT
+CU11 -- AGT
+CU14 -- AGT
+
+' --- include ---
+CU01 ..> CU02 : <<include>>
+CU05 ..> CU11 : <<include>>
+CU06 ..> CU11 : <<include>>
+CU07 ..> CU11 : <<include>>
+CU08 ..> CU11 : <<include>>
+CU09 ..> CU11 : <<include>>
+CU10 ..> CU11 : <<include>>
+CU12 ..> CU11 : <<include>>
+
+' --- extend (la flecha apunta al caso base) ---
+CU05 ..> CU04 : <<extend>>\n[repasos vencidos > 0]
+CU06 ..> CU04 : <<extend>>\n[hay subtema pendiente]
+CU08 ..> CU04 : <<extend>>\n[tema completo sin intermedio]
+CU09 ..> CU04 : <<extend>>\n[todos los subtemas cerrados]
+CU07 ..> CU06 : <<extend>>\n[puntaje < umbral]
+CU13 ..> CU06 : <<extend>>\n[el estudiante pausa]
+CU10 ..> CU09 : <<extend>>\n[acepta repaso]
+CU15 ..> CU11 : <<extend>>\n[no es examen final]
+CU19 ..> CU18 : <<extend>>\n[edita fecha]
+
+@enduml

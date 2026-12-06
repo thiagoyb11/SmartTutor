@@ -1,0 +1,43 @@
+@startuml diagrama-casos-de-uso-futuro
+' SmartTutor — Casos de uso FUERA del alcance de v1 (ROADMAP.md: "A futuro" / "A largo plazo")
+' Se documentan para no perderlos; no tienen ficha completa.
+!pragma layout elk
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #F4F5F7
+  BorderColor #8A94A6
+  ArrowColor #8A94A6
+}
+
+actor "Estudiante" as EST
+actor "Agente IA\n(Codex, modelo local, ...)" as AGT <<sistema externo>>
+actor "Campus Virtual\nUTN FRSF (MCP)" as CAMPUS <<sistema externo>>
+actor "Servicio en la nube\nSmartTutor" as NUBE <<sistema externo>>
+
+rectangle "SmartTutor (versiones futuras)" {
+  usecase "CU-F1\nImportar material desde el campus" as F1
+  usecase "CU-F2\nConsultar fechas de parciales en el campus" as F2
+  usecase "CU-F3\nElegir agente o modelo" as F3
+  usecase "CU-F4\nSincronizar materias en la nube" as F4
+  usecase "CU-F5\nGestionar suscripción al modelo hospedado" as F5
+  usecase "CU-02\nInicializar plan de estudio" as CU02
+  usecase "CU-19\nRegistrar fecha de examen" as CU19
+}
+
+EST -- F1
+EST -- F3
+EST -- F4
+EST -- F5
+F1 -- CAMPUS
+F2 -- CAMPUS
+F3 -- AGT
+F4 -- NUBE
+F5 -- NUBE
+
+F1 ..> F2 : <<include>>
+F1 ..> CU02 : <<extend>>\n[conexión con el campus activa]
+F2 ..> CU19 : <<extend>>\n[conexión con el campus activa]
+
+@enduml

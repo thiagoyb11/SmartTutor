@@ -1,0 +1,29 @@
+# CU-02 · Inicializar plan de estudio
+
+<table>
+<colgroup><col width="22%"><col width="39%"><col width="39%"></colgroup>
+<tr><th align="left">ID</th><td colspan="2">CU-02</td></tr>
+<tr><th align="left">Nombre</th><td colspan="2">Inicializar plan de estudio</td></tr>
+<tr><th align="left">Breve descripción</th><td colspan="2">Convierte el material de la carpeta de una materia en un plan de temas y subtemas de 10 a 15 minutos de lectura, con fuente, tiempo estimado y puntos clave, usando al Agente.</td></tr>
+<tr><th align="left">Prioridad</th><td colspan="2">Alta</td></tr>
+<tr><th align="left">Complejidad</th><td colspan="2">Alta</td></tr>
+<tr><th align="left">Actor principal</th><td colspan="2">Estudiante</td></tr>
+<tr><th align="left">Actores secundarios</th><td colspan="2">Agente IA (Claude Code + study-skills)</td></tr>
+<tr><th align="left">Precondiciones</th><td colspan="2">- La materia está registrada.<br>- El agente está configurado y disponible.</td></tr>
+<tr><th align="left" rowspan="2">Postcondiciones</th><td colspan="2"><b>Éxito:</b> Existen <code>study/config.md</code> y <code>study/plan.md</code>, con los temas y subtemas nuevos en estado pendiente; la fecha de examen, si se informó, queda en el calendario.</td></tr>
+<tr><td colspan="2"><b>Fracaso:</b> No se escribe ningún plan: la materia queda “sin plan”, o conserva su plan anterior sin cambios.</td></tr>
+<tr><th align="left" colspan="2">Flujo Principal</th><th align="left">Flujo Alternativo</th></tr>
+<tr><td colspan="2" valign="top">1- El caso de uso comienza cuando se crea una materia, o cuando el Estudiante presiona “Inicializar plan” en el Resumen de una materia sin plan o “Actualizar material” en una materia con plan.</td><td valign="top"></td></tr>
+<tr><td colspan="2" valign="top">2- El Sistema lanza el proceso del Agente en la carpeta de la materia, le solicita la inicialización y muestra un indicador de carga.</td><td valign="top"></td></tr>
+<tr><td colspan="2" valign="top">3- El Agente releva los archivos de estudio de la carpeta, ignorando <code>.git</code>, <code>node_modules</code>, <code>study/</code> y builds, y clasifica cada uno como resumen propio, teoría, práctica, examen anterior u otro.</td><td valign="top">3- La carpeta ya tiene plan (<code>study/</code> existe).<br>3.1- El Agente detecta el material nuevo y agrega sus temas y subtemas al plan sin modificar los estados ni los resultados existentes.<br>3.2- El Sistema muestra los campos del paso 5 precargados con los datos actuales del examen, para que el Estudiante indique si cambió algo.<br>3.3- Sigue en el paso 6.</td></tr>
+<tr><td colspan="2" valign="top">4- El Agente infiere del material el formato del examen y el peso de cada tema; con los exámenes anteriores, también qué temas pesan más.</td><td valign="top"></td></tr>
+<tr><td colspan="2" valign="top">5- El Sistema muestra, en una sola tanda, los campos que el Agente no pudo inferir:<br>- Fecha del examen: campo tipo calendario, opcional (casilla “Todavía no sé”). Solo permite fechas desde hoy.<br>- Formato: selección de una opción entre opción múltiple, desarrollo, práctico, oral y mixto; obligatorio.<br>- Temas que entran: selección múltiple entre los temas detectados por el Agente; obligatorio.<br>- Fuente principal: selección de una opción entre los archivos que cubren el mismo contenido; se muestra solo si hay varios.<br>Debajo se muestra el botón “Continuar”.</td><td valign="top">5- El Agente pudo inferir todos los datos.<br>5.1- Sigue en el paso 7.</td></tr>
+<tr><td colspan="2" valign="top">6- El Estudiante completa los campos y presiona “Continuar”.</td><td valign="top"></td></tr>
+<tr><td colspan="2" valign="top">7- El Agente divide el material en temas de 2 a 6 subtemas y en subtemas de 10 a 15 minutos de lectura. Para cada subtema anota la fuente exacta (archivo y rango de páginas o diapositivas), el tiempo estimado y de 3 a 5 puntos clave.</td><td valign="top"></td></tr>
+<tr><td colspan="2" valign="top">8- El Agente escribe <code>study/config.md</code> y <code>study/plan.md</code>.</td><td valign="top"></td></tr>
+<tr><td colspan="2" valign="top">9- El Sistema valida que <code>plan.md</code> tenga el formato esperado y al menos un tema con un subtema.</td><td valign="top">9- El plan no es válido.<br>9.1- El Sistema muestra el mensaje “No se pudo generar el plan” con los botones “Reintentar” y “Cancelar”.<br>9.2- Si el Estudiante presiona “Reintentar”, vuelve al paso 2. Si presiona “Cancelar”, finaliza el CU.</td></tr>
+<tr><td colspan="2" valign="top">10- El Sistema calcula el tiempo total estimado y el progreso inicial, y registra la fecha de examen en el calendario.</td><td valign="top"></td></tr>
+<tr><td colspan="2" valign="top">11- El Sistema muestra el Resumen de la materia con el plan generado.<br>12- Finaliza el CU.</td><td valign="top"></td></tr>
+<tr><th align="left">Flujos de excepción</th><td colspan="2">- El Estudiante puede presionar “Cancelar” mientras el Agente trabaja. El Sistema termina el proceso del Agente, no escribe el plan y finaliza el CU.<br>- Si el Agente deja de responder o termina con error, el Sistema muestra “El agente no respondió” con el botón “Reintentar”, que vuelve al paso 2. Si no se reintenta, finaliza el CU.<br>- Si la app se cierra durante la inicialización, al volver se repite la inicialización completa (RN-05).</td></tr>
+<tr><th align="left">Observaciones</th><td colspan="2">- Fuente: study-skills <code>init</code>; project-map.md (inventario del Agente: init).<br>- [ABIERTO] Qué proceso del Agente ejecuta la inicialización.<br>- Lo que queda fuera de alcance se anota en <code>config.md</code> y no se pregunta en cuestionarios.<br>- La integración con Obsidian de <code>init</code> no aplica: SmartTutor provee la lectura y el panel de la materia.<br>- Reglas de negocio: RN-01, RN-02, RN-07.</td></tr>
+</table>

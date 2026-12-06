@@ -1,0 +1,621 @@
+# Backlog del producto — SmartTutor v1
+
+Backlog derivado de los casos de uso de `docs/casos-de-uso/` (fichas CU-01 a CU-19), de las decisiones de diseño de `.vibe-wise/project-map.md` y del alcance de `ROADMAP.md`.
+
+Es una **propuesta para revisar**: el orden, las estimaciones y la división de historias son sugerencias, no decisiones tomadas.
+
+## Convenciones
+
+| Elemento | Formato | Origen |
+|---|---|---|
+| Épica | `EP-xx` | Un paquete del diagrama de casos de uso, más una épica técnica |
+| Historia de usuario | `HU-xx` | Uno o más pasos o flujos de una ficha de caso de uso |
+| Habilitador técnico | `TEC-xx` | Componentes del backend definidos en `project-map.md` que necesitan varias historias |
+| Spike | `SPK-xx` | Una decisión marcada `[ABIERTO]` en el README de casos de uso |
+
+- **Prioridad:** Alta / Media / Baja, la misma de la ficha del caso de uso.
+- **Estimación:** puntos de historia (Fibonacci: 1, 2, 3, 5, 8, 13). Son una estimación inicial basada en la complejidad de la ficha; recalibrar después de la primera iteración.
+- **Criterios de aceptación:** salen de los flujos de la ficha; entre paréntesis se cita el paso (por ejemplo, `CU-06 p.13`). Las reglas de negocio `RN-xx` son las del README de casos de uso.
+- Los nombres de botones que no existen en el shell de UI ("Agregar materia", "Estudiar", "Pausar", "Practicar", etc.) son propuestas, igual que en las fichas.
+- Una historia está **terminada** cuando cumple sus criterios de aceptación, `npm run build` pasa, el comportamiento se probó en la app de escritorio y el estado persistido sobrevive a cerrar y reabrir la app (cuando aplica RN-04 / RN-05).
+
+## Resumen
+
+| Épica | Nombre | Casos de uso | Historias | Puntos |
+|---|---|---|---|---|
+| EP-00 | Plataforma y motor de estudio | — (habilitadores) | TEC-01 a TEC-08 | 50 |
+| EP-01 | Configuración | CU-03 | HU-01 a HU-02 | 5 |
+| EP-02 | Materias | CU-01, CU-02, CU-16 | HU-03 a HU-09 | 23 |
+| EP-03 | Estudio | CU-04 a CU-13 | HU-10 a HU-31 | 75 |
+| EP-04 | Tutor | CU-14, CU-15 | HU-32 a HU-34 | 10 |
+| EP-05 | Seguimiento | CU-17, CU-18, CU-19 | HU-35 a HU-40 | 15 |
+| — | Spikes de decisiones abiertas | — | SPK-01 a SPK-11 | timebox |
+| **Total** | | **19 CU** | **8 TEC + 40 HU** | **178** |
+
+## Orden sugerido de entrega
+
+El criterio es tener lo antes posible **un subtema estudiable de punta a punta**, que es el núcleo del producto, y después sumar el resto del ciclo.
+
+| Iteración | Objetivo | Contenido | Puntos |
+|---|---|---|---|
+| 1 | Hablar con el agente y tener una materia | SPK-02, SPK-11, TEC-01, TEC-02, TEC-05, HU-01, HU-02, HU-03, HU-04, HU-05 | 27 |
+| 2 | Plan de estudio y lectura | SPK-10, TEC-03, HU-06, HU-07, HU-08, HU-09 | 22 |
+| 3 | Motor, máquina de estados y cuestionarios | SPK-01, SPK-04, TEC-04, TEC-06, TEC-07, HU-22 | 31 |
+| 4 | Un subtema completo | SPK-03, HU-10, HU-13, HU-14, HU-15, HU-16, HU-17, HU-23, HU-24, HU-25 | 29 |
+| 5 | Ciclo de estudio diario | SPK-08, HU-11, HU-12, HU-18, HU-19, HU-20, HU-21, HU-26 | 23 |
+| 6 | Tutor y seguimiento | SPK-05, SPK-09, TEC-08, HU-32, HU-33, HU-34, HU-35, HU-36, HU-37, HU-38 | 24 |
+| 7 | Cierre del plan | SPK-06, SPK-07, HU-27, HU-28, HU-29, HU-30, HU-31, HU-39, HU-40 | 22 |
+
+Cada spike está en la misma iteración que lo que bloquea, o antes. Los puntos no incluyen los spikes (van por timebox). La iteración 3 no entrega nada visible por sí sola: es el costo de tener el motor y la máquina de estados en Rust antes del primer subtema.
+
+## Matriz de trazabilidad: casos de uso → historias
+
+| Caso de uso | Historias |
+|---|---|
+| CU-01 Crear materia | HU-03, HU-04, HU-05 |
+| CU-02 Inicializar plan de estudio | HU-06, HU-07 |
+| CU-03 Configurar agente | HU-01, HU-02 |
+| CU-04 Estudiar siguiente paso | HU-10, HU-11, HU-12 |
+| CU-05 Realizar repasos espaciados | HU-18 |
+| CU-06 Estudiar subtema | HU-13, HU-14, HU-15, HU-16, HU-17 |
+| CU-07 Rendir revancha | HU-19, HU-20 |
+| CU-08 Rendir quiz intermedio | HU-21 |
+| CU-09 Rendir examen final | HU-27, HU-28 |
+| CU-10 Realizar repaso dirigido | HU-29, HU-30 |
+| CU-11 Responder cuestionario | HU-22, HU-23, HU-24, HU-25 |
+| CU-12 Practicar con quiz suelto | HU-31 |
+| CU-13 Pausar y reanudar estudio | HU-26 |
+| CU-14 Consultar al tutor | HU-32, HU-33 |
+| CU-15 Pedir pista | HU-34 |
+| CU-16 Consultar lectura | HU-08, HU-09 |
+| CU-17 Consultar resumen de la materia | HU-35, HU-36, HU-37 |
+| CU-18 Consultar calendario | HU-38, HU-39 |
+| CU-19 Registrar fecha de examen | HU-40 |
+
+---
+
+## EP-00 Plataforma y motor de estudio
+
+Habilitadores del backend en Rust que usan varias historias. Salen de "Components" en `project-map.md`. No tienen caso de uso propio porque quedan dentro del límite del sistema.
+
+### TEC-01 Gestión del proceso del agente
+**Prioridad:** Alta · **Estimación:** 8 · **Depende de:** SPK-02
+
+Lanzar y administrar `claude -p` desde el backend.
+
+- [ ] Lanza `claude -p` en la carpeta de la materia y se comunica por stdin/stdout con stream-json, sin HTTP.
+- [ ] Reutiliza siempre la conversación de la materia con `--resume`; crea una nueva solo si no existe (RN-02).
+- [ ] Un proceso por paso de estudio, vivo durante todo el paso. Fuera de un paso usa un proceso general, que se reutiliza si está vivo y termina cuando empieza un paso o se cierra la app (RN-03).
+- [ ] Reenvía al frontend la salida a medida que llega, para el indicador de carga y las respuestas en vivo.
+- [ ] Detecta si el proceso termina con error y lo informa al frontend para ofrecer "Reintentar".
+
+### TEC-02 Capa de IPC entre el frontend y el backend
+**Prioridad:** Alta · **Estimación:** 3
+
+- [ ] Los componentes acceden al backend solo a través de `src/api/`, sin llamar a `invoke` directamente (convención de `src/api/index.ts`).
+- [ ] Se usan commands para pedidos, channels para el streaming del agente y events para los cambios de estado.
+- [ ] Los mocks de `src/mocks/studyData.ts` se reemplazan por datos del backend a medida que cada historia los necesita.
+
+### TEC-03 Lectura y escritura de los archivos de `study/`
+**Prioridad:** Alta · **Estimación:** 5
+
+- [ ] Lee y escribe `config.md`, `plan.md`, `reviews.md` y `log.md` con el formato de study-skills, para que las carpetas sigan siendo compatibles.
+- [ ] Interpreta los estados de subtema `[ ]`, `[~]`, `[x]` y `[!]`, y los resultados y tiempos anotados en `plan.md`.
+- [ ] Ante un conflicto con el JSON de estado, gana el JSON (RN-06).
+
+### TEC-04 Motor de estudio en Rust
+**Prioridad:** Alta · **Estimación:** 13 · **Depende de:** TEC-03
+
+Puerto de `scripts/study.py` de study-skills. El agente no lo llama (RN-01).
+
+- [ ] Reloj por subtema: start, pause, resume y close, con inicio, minutos pausados y momento de inicio de la pausa.
+- [ ] Factor de ritmo y tiempo restante estimado.
+- [ ] Puntaje del quiz con RN-08 (una correcta con confianza 1 no cuenta) y calibración por nivel de confianza.
+- [ ] Cola de repaso: alta por clasificación (RN-09), review-update, intervalos de 1, 3 y 7 días, aprendido con 3 aciertos seguidos y un avance por día como máximo (RN-11).
+- [ ] Conceptos vencidos (due), ordenados por prioridad, y cantidad de repasos que vencen por día.
+- [ ] Progreso de la materia y filas del log.
+- [ ] Tests unitarios que comparan sus resultados con los de `study.py` para las mismas entradas.
+
+### TEC-05 Persistencia del estado de la sesión
+**Prioridad:** Alta · **Estimación:** 5
+
+- [ ] El estado se guarda como JSON al **final** de cada estado, cuando ya se conoce la transición; nunca a mitad de un estado (RN-04).
+- [ ] La escritura es atómica: archivo temporal y rename.
+- [ ] Si la app se cierra a mitad de un estado, al volver ese estado se repite completo (RN-05).
+
+### TEC-06 Máquina de estados de la sesión
+**Prioridad:** Alta · **Estimación:** 8 · **Depende de:** TEC-04, TEC-05
+
+Modela el ciclo `next` de la máquina de estados v2 de `project-map.md`.
+
+- [ ] Estados INICIO, REPASO, ELEGIR_PASO, SUBTEMA (PRETEST, LECTURA, RECUERDO_LIBRE, QUIZ), REEXPLICACION, REVANCHA, DECISION_DEUDA, QUIZ_INTERMEDIO, EXAMEN_FINAL, CORRECCION, OFRECER_REPASO, RESUMEN y el estado global PAUSADO.
+- [ ] Las transiciones salen de un archivo de transiciones estático; el agente no las genera ni las modifica.
+- [ ] Las guardas (umbral, revancha 2/3, repasos vencidos > 0, tema completo, todo cerrado) las evalúa el backend con datos del motor.
+- [ ] Tests de transición para cada rama de ELEGIR_PASO y del subtema.
+
+### TEC-07 Protocolo de preguntas entre el agente y el backend
+**Prioridad:** Alta · **Estimación:** 5 · **Depende de:** SPK-04
+
+- [ ] Las preguntas llegan del agente con tipo (opción múltiple, respuesta corta, desarrollo), opciones, respuesta correcta, concepto, subtema y explicación de cada distractor.
+- [ ] El backend valida el formato y, si es inválido, vuelve a pedir la tanda.
+- [ ] Las respuestas de texto se envían al agente para corregir y vuelven con un puntaje y una explicación.
+
+### TEC-08 Guard rails del agente
+**Prioridad:** Alta · **Estimación:** 3 · **Depende de:** SPK-05
+
+- [ ] El agente solo puede actuar dentro de la carpeta de la materia y con las herramientas que la app habilita (RN-07).
+- [ ] Una consulta fuera del alcance recibe un rechazo (CU-14 p.4).
+
+---
+
+## EP-01 Configuración
+
+### HU-01 Detectar Claude Code y verificar la sesión
+**CU:** CU-03 · **Prioridad:** Alta · **Estimación:** 3 · **Depende de:** TEC-01
+
+Como Estudiante, quiero que la app detecte mi Claude Code y mi sesión iniciada, para usar mi propia cuenta sin cargar credenciales.
+
+- [ ] Al primer inicio, la app busca el ejecutable en las rutas habituales (CU-03 p.2).
+- [ ] Si no lo encuentra, muestra "No se encontró Claude Code" con instrucciones y permite indicar la ruta (CU-03 p.2 alt.).
+- [ ] Una invocación de prueba verifica la sesión; sin sesión, pide iniciarla desde la terminal y ofrece "Reintentar" (CU-03 p.4 alt.).
+- [ ] La app nunca pide ni guarda credenciales.
+- [ ] La ruta válida queda guardada y se muestra "Agente listo: Claude Code".
+
+### HU-02 Verificar study-skills y degradar sin agente
+**CU:** CU-03 · **Prioridad:** Alta · **Estimación:** 2 · **Depende de:** HU-01, SPK-11
+
+Como Estudiante, quiero saber si falta algo para que funcione el agente y poder seguir usando lo demás.
+
+- [ ] Si study-skills no está disponible, muestra "Falta study-skills" con las instrucciones (CU-03 p.5 alt.).
+- [ ] Sin agente, se deshabilitan las acciones que lo requieren; lectura, resumen y calendario siguen disponibles.
+
+---
+
+## EP-02 Materias
+
+### HU-03 Agregar una materia desde una carpeta
+**CU:** CU-01 · **Prioridad:** Alta · **Estimación:** 3 · **Depende de:** TEC-02
+
+Como Estudiante, quiero agregar una materia eligiendo la carpeta con mi material, para estudiar cada materia por separado.
+
+- [ ] "Agregar materia" abre el selector de carpetas del sistema operativo (CU-01 p.1–3).
+- [ ] Una carpeta ya registrada no se duplica: se muestra el aviso y se abre la materia existente (CU-01 p.4 alt.).
+- [ ] Si la carpeta no tiene archivos de estudio, se advierte y se puede continuar o cancelar (CU-01 p.4 alt.).
+
+### HU-04 Nombrar la materia
+**CU:** CU-01 · **Prioridad:** Alta · **Estimación:** 1 · **Depende de:** HU-03
+
+- [ ] El nombre viene precargado con el de la carpeta; es obligatorio, de hasta 80 caracteres y no puede repetirse (CU-01 p.5–7).
+- [ ] Un nombre inválido muestra "Ingresá un nombre que no use otra materia".
+
+### HU-05 Ver las materias en el Sidebar
+**CU:** CU-01 · **Prioridad:** Alta · **Estimación:** 2 · **Depende de:** HU-03
+
+- [ ] Cada materia aparece dentro de "Materias" con su "Resumen" y sus lecturas (CU-01 p.10).
+- [ ] Una materia sin plan muestra en su Resumen el botón "Inicializar plan".
+- [ ] Las materias persisten entre sesiones de la app.
+
+### HU-06 Generar el plan de estudio con el agente
+**CU:** CU-02 · **Prioridad:** Alta · **Estimación:** 8 · **Depende de:** TEC-01, TEC-03, SPK-02
+
+Como Estudiante, quiero que el agente arme un plan de temas y subtemas con mi material, para no tener que organizarlo a mano.
+
+- [ ] Durante el proceso se ve un indicador de carga (CU-02 p.2).
+- [ ] El Estudiante responde en una sola tanda lo que el agente no pudo inferir: fecha del examen (opcional, desde hoy), formato, temas que entran y fuente principal si hay varias (CU-02 p.5).
+- [ ] Se generan `study/config.md` y `study/plan.md`, con subtemas de 10 a 15 min y fuente, tiempo y 3 a 5 puntos clave cada uno (CU-02 p.7–8).
+- [ ] Si el plan es inválido, se muestra "No se pudo generar el plan" con "Reintentar" (CU-02 p.9 alt.).
+- [ ] "Cancelar" termina el proceso sin escribir el plan.
+- [ ] Al terminar se abre el Resumen con el plan y la fecha aparece en el calendario.
+
+### HU-07 Incorporar material nuevo a una materia
+**CU:** CU-02 · **Prioridad:** Media · **Estimación:** 3 · **Depende de:** HU-06
+
+Como Estudiante, quiero sumar material nuevo sin perder lo que ya estudié.
+
+- [ ] "Actualizar material" agrega temas y subtemas nuevos sin tocar estados ni resultados existentes (CU-02 p.3 alt.).
+- [ ] Una carpeta con un `study/` previo de study-skills se registra sin reinicializar (CU-01 obs.).
+- [ ] Se muestran los datos del examen precargados para corregirlos si cambiaron.
+
+### HU-08 Leer una lectura desde el Sidebar
+**CU:** CU-16 · **Prioridad:** Alta · **Estimación:** 3 · **Depende de:** TEC-03
+
+Como Estudiante, quiero releer cualquier lectura ya generada, para repasar cuando quiera.
+
+- [ ] Cada lectura se lista con id, título y estado (pendiente, en curso, aprobado, con deuda) (CU-16 p.1).
+- [ ] Se renderiza desde Markdown con título, tema, tiempo, fuente y secciones, y se actualiza el breadcrumb (CU-16 p.3).
+- [ ] Una lectura no generada muestra "Esta lectura se genera cuando empieces el subtema" (CU-16 p.2 alt.).
+- [ ] Durante un cuestionario el Sidebar está bloqueado (RN-12).
+
+### HU-09 Buscar materias y lecturas
+**CU:** CU-16 · **Prioridad:** Media · **Estimación:** 3 · **Depende de:** HU-08, SPK-10
+
+- [ ] "Buscar" (⌘K) filtra materias y lecturas por título (CU-16 p.1 alt.).
+- [ ] Al elegir un resultado se abre la lectura.
+
+---
+
+## EP-03 Estudio
+
+### HU-10 Iniciar una sesión de estudio
+**CU:** CU-04 · **Prioridad:** Alta · **Estimación:** 5 · **Depende de:** TEC-06, SPK-01
+
+Como Estudiante, quiero presionar un solo botón y que la app sepa qué me toca estudiar.
+
+- [ ] "Estudiar" lanza el proceso del paso con `--resume` y muestra un indicador de carga (CU-04 p.1–2).
+- [ ] La TopBar muestra el progreso (hecho, total, restante) y los repasos de hoy (CU-04 p.3).
+- [ ] El paso se elige con el orden de la ficha: estado guardado, quiz intermedio, subtema pendiente, examen final, plan terminado (CU-04 p.6).
+- [ ] Con el plan terminado se informa y se sugiere un repaso dirigido (CU-04 p.6 alt.).
+- [ ] No se puede iniciar un paso si ya hay otro en curso en la materia.
+
+### HU-11 Ver el resumen del paso y decidir si sigo
+**CU:** CU-04 · **Prioridad:** Alta · **Estimación:** 3 · **Depende de:** HU-10, TEC-04
+
+- [ ] Al cerrar un paso se muestran el puntaje, el avance de progreso del paso, el tiempo real y el estimado, el factor de ritmo y el siguiente paso con su duración (CU-04 p.8).
+- [ ] "Seguir" cierra el proceso del paso y abre uno nuevo; "Terminar por hoy" lo cierra (CU-04 p.9–10).
+- [ ] La app no sugiere días ni ritmo de estudio.
+
+### HU-12 Retomar donde dejé después de cerrar la app
+**CU:** CU-04 · **Prioridad:** Alta · **Estimación:** 3 · **Depende de:** HU-10, TEC-05
+
+- [ ] Si la app se cerró a mitad de un paso, el próximo "Estudiar" retoma el último estado y lo repite completo (CU-04 exc., RN-05).
+- [ ] Si el agente se cae, se ofrece "Reintentar", que relanza con `--resume` y repite el estado.
+
+### HU-13 Pretest del subtema
+**CU:** CU-06 · **Prioridad:** Alta · **Estimación:** 2 · **Depende de:** HU-22
+
+Como Estudiante, quiero responder unas preguntas antes de leer, para saber qué buscar en la lectura.
+
+- [ ] Al empezar, el subtema pasa a `[~]` y arranca el reloj (CU-06 p.2).
+- [ ] 2 o 3 preguntas de opción múltiple, sin confianza, con feedback ✅/❌ y sin explicación (CU-06 p.3–4).
+- [ ] El pretest no carga nada en la cola de repaso.
+
+### HU-14 Lectura generada del subtema
+**CU:** CU-06 · **Prioridad:** Alta · **Estimación:** 5 · **Depende de:** HU-13, SPK-03
+
+- [ ] Si la lectura no existe, el agente la escribe en `study/lecturas/<id> - <título>.md` mientras se ve un indicador de carga (CU-06 p.5).
+- [ ] La lectura empieza con "Mientras leés, buscá:" y las preguntas del pretest reformuladas (CU-06 p.6).
+- [ ] La lectura aparece en el Sidebar como "en curso".
+- [ ] "Terminé de leer" pasa al recuerdo libre (CU-06 p.7).
+- [ ] Opción de estudiar del material original: se indica archivo y páginas (CU-06 p.6 alt.).
+
+### HU-15 Recuerdo libre
+**CU:** CU-06 · **Prioridad:** Alta · **Estimación:** 3 · **Depende de:** HU-14, TEC-07
+
+Como Estudiante, quiero escribir lo que recuerdo sin mirar, para fijar lo que leí.
+
+- [ ] La lectura se oculta y aparece un área de texto obligatoria de hasta 4096 caracteres (CU-06 p.8).
+- [ ] El agente marca lo cubierto (✅), lo impreciso corregido (⚠️) y lo que faltó (❌) (CU-06 p.10).
+- [ ] No cuenta para el umbral.
+
+### HU-16 Quiz del subtema con umbral
+**CU:** CU-06 · **Prioridad:** Alta · **Estimación:** 3 · **Depende de:** HU-15, HU-22
+
+- [ ] 5 preguntas: 3 o 4 del subtema, 1 o 2 acumulativas y al menos 1 de respuesta corta (CU-06 p.11).
+- [ ] El puntaje se calcula solo con las del subtema y se compara con el umbral de `config.md` (80% por defecto) (CU-06 p.13, RN-10).
+- [ ] Las acumulativas se registran con su subtema original y no cuentan para el umbral.
+
+### HU-17 Cerrar el subtema y medir el tiempo
+**CU:** CU-06 · **Prioridad:** Alta · **Estimación:** 3 · **Depende de:** HU-16, TEC-04
+
+- [ ] Al cerrar se mide el tiempo, se ajusta el factor de ritmo, se marca `[x]` o `[!]` y se escribe en `plan.md` y `log.md` (CU-06 p.14).
+- [ ] Un subtema retomado de otra sesión sin pausa descarta la medición ("retomado de otra sesión"); uno retomado desde la pausa la conserva (CU-06 p.2 alt.).
+
+### HU-18 Repasos espaciados al empezar
+**CU:** CU-05 · **Prioridad:** Alta · **Estimación:** 5 · **Depende de:** HU-10, HU-22, TEC-04
+
+Como Estudiante, quiero repasar primero lo que vence hoy, para no olvidar lo que ya estudié.
+
+- [ ] Si hay conceptos vencidos, el repaso va antes del plan, hasta 10 conceptos y con falsa seguridad primero (CU-05 p.2).
+- [ ] Con más de 10, se avisa cuántos quedan (CU-05 p.2 alt.).
+- [ ] Cada concepto recibe una pregunta nueva, distinta de la que falló (CU-05 p.3).
+- [ ] Se actualizan la racha y la próxima fecha (1, 3 y 7 días; aprendido con 3 aciertos seguidos) (CU-05 p.5, RN-11).
+- [ ] Se muestra un resumen y se actualizan los repasos de hoy en la TopBar y el contador de "Hoy".
+- [ ] Después del repaso se pregunta si se sigue con el plan (CU-04 p.5).
+
+### HU-19 Revancha del quiz
+**CU:** CU-07 · **Prioridad:** Alta · **Estimación:** 3 · **Depende de:** HU-16, TEC-06
+
+Como Estudiante, quiero una segunda oportunidad cuando no llego al umbral.
+
+- [ ] El agente re-explica solo los conceptos fallados, empezando por "¿Por qué elegiste esa?" (CU-07 p.3).
+- [ ] 3 preguntas nuevas desde otros ángulos; con 2 de 3 el subtema queda `[x]` con la revancha anotada (CU-07 p.4–7).
+- [ ] Una sola revancha por quiz.
+
+### HU-20 Decidir entre seguir con deuda o releer
+**CU:** CU-07 · **Prioridad:** Alta · **Estimación:** 3 · **Depende de:** HU-19, SPK-08
+
+- [ ] Con menos de 2 de 3 se ofrece "Releer" o "Seguir" (CU-07 p.6 alt.).
+- [ ] "Seguir" marca el subtema `[!]` (aprobado con deuda).
+- [ ] "Releer" vuelve a la lectura y repite el quiz con preguntas nuevas (CU-06 p.13 alt.).
+
+### HU-21 Quiz intermedio del tema
+**CU:** CU-08 · **Prioridad:** Media · **Estimación:** 3 · **Depende de:** HU-22, TEC-06
+
+Como Estudiante, quiero consolidar un tema completo antes de pasar al siguiente.
+
+- [ ] Se activa cuando todos los subtemas del tema están `[x]` o `[!]` y el tema no tiene intermedio (CU-08 p.1).
+- [ ] 10 a 12 preguntas intercaladas, con más peso en los `[!]` y la cola, y 2 de temas anteriores (CU-08 p.2).
+- [ ] Se registra el resultado y el tema queda completo.
+- [ ] Se indica qué subtemas conviene releer, sin bloquear el avance (CU-08 p.5 alt.).
+
+### HU-22 Responder preguntas de opción múltiple con confianza
+**CU:** CU-11 · **Prioridad:** Alta · **Estimación:** 5 · **Depende de:** TEC-07
+
+Como Estudiante, quiero responder indicando qué tan seguro estoy, para que el repaso se enfoque en lo que realmente no sé.
+
+- [ ] Durante el cuestionario la lectura no se ve y el Sidebar muestra "Navegación bloqueada durante el cuestionario" (CU-11 p.2, RN-12).
+- [ ] Se ve "Pregunta i de n", el subtema y el tiempo transcurrido (CU-11 p.3).
+- [ ] La confianza tiene 4 niveles (1 Adiviné, 2 Dudaba, 3 Bastante seguro, 4 Totalmente seguro); "Responder" se habilita con respuesta y confianza (RN-08).
+- [ ] La corrección de opción múltiple la hace el backend, no el agente.
+- [ ] El modo sin confianza (pretest) oculta el selector.
+
+### HU-23 Responder preguntas de texto
+**CU:** CU-11 · **Prioridad:** Alta · **Estimación:** 3 · **Depende de:** HU-22
+
+- [ ] Las preguntas de respuesta corta o desarrollo muestran un área de texto obligatoria de hasta 4096 caracteres (CU-11 p.3 alt.).
+- [ ] El agente las corrige, con puntaje parcial en desarrollo (CU-11 p.5 alt.).
+
+### HU-24 Feedback según el tipo de respuesta
+**CU:** CU-11 · **Prioridad:** Alta · **Estimación:** 3 · **Depende de:** HU-22
+
+- [ ] El feedback inmediato muestra ✅/❌, la correcta y por qué cada distractor está mal (CU-11 p.6).
+- [ ] Un error con falsa seguridad se destaca como lo más importante a corregir.
+- [ ] Ante un error con confianza 1 o 2, una vez por cuestionario se pregunta "¿Por qué elegiste esa?" antes de explicar.
+- [ ] Un acierto frágil avisa que se volverá a preguntar.
+- [ ] En el modo diferido no se muestra feedback hasta el final.
+
+### HU-25 Registrar las respuestas en la cola de repaso
+**CU:** CU-11 · **Prioridad:** Alta · **Estimación:** 2 · **Depende de:** HU-22, TEC-04
+
+- [ ] Cada respuesta se clasifica con RN-09 y entra a la cola según el modo (quiz o repaso) (CU-11 p.7).
+- [ ] Al final se calculan el puntaje (una correcta con confianza 1 no cuenta) y la calibración, y se desbloquea el Sidebar (CU-11 p.9).
+- [ ] Si la app se cierra, el cuestionario se repite completo.
+
+### HU-26 Pausar y reanudar el estudio
+**CU:** CU-13 · **Prioridad:** Alta · **Estimación:** 3 · **Depende de:** TEC-04, TEC-06
+
+Como Estudiante, quiero pausar un subtema sin que la pausa cuente como tiempo de estudio.
+
+- [ ] "Pausar" detiene el reloj, persiste el estado como pausado y muestra "Estudio en pausa" con "Reanudar" (CU-13 p.1–3).
+- [ ] "Reanudar" suma la pausa al tiempo pausado y vuelve al estado previo (CU-13 p.5).
+- [ ] Cerrar la app en pausa y volver retoma el subtema sin contar la pausa (CU-13 p.4 alt.).
+- [ ] Una pausa durante un cuestionario repite el cuestionario completo al reanudar (CU-13 p.5 alt.).
+
+### HU-27 Rendir el examen final
+**CU:** CU-09 · **Prioridad:** Media · **Estimación:** 5 · **Depende de:** HU-22, HU-23, TEC-06
+
+Como Estudiante, quiero simular el examen real antes de rendirlo.
+
+- [ ] Se activa con todos los subtemas cerrados; antes de empezar se muestran la cantidad de preguntas y el tiempo por pregunta (CU-09 p.1–3).
+- [ ] El examen sigue `config.md` (por defecto, 20 de opción múltiple con nota sobre 10), proporcional al peso de cada tema e intercalado (CU-09 p.4).
+- [ ] Feedback diferido y panel Tutor deshabilitado durante el examen (CU-09 p.5–6).
+- [ ] "Entregar" antes de terminar pide confirmación y corrige lo respondido (CU-09 p.6 alt.).
+
+### HU-28 Ver la corrección del examen
+**CU:** CU-09 · **Prioridad:** Media · **Estimación:** 3 · **Depende de:** HU-27
+
+- [ ] Se muestran la nota en la escala real, la tabla de respuestas, la explicación de los errores (falsa seguridad primero), el desempeño por tema del peor al mejor y la calibración (CU-09 p.8).
+- [ ] Las respuestas entran a la cola, el examen se registra y el progreso llega al 100% (CU-09 p.9).
+- [ ] Se ofrece "Repasar ahora".
+
+### HU-29 Repaso dirigido de lo que fallé
+**CU:** CU-10 · **Prioridad:** Media · **Estimación:** 5 · **Depende de:** HU-22, TEC-04
+
+Como Estudiante, quiero repasar mis errores agrupados por subtema, con una explicación enfocada en cada uno.
+
+- [ ] Se accede desde "Repasar ahora" (después del examen) o desde "Repaso dirigido" en el Resumen (CU-10 p.1).
+- [ ] Con "Lo que fallé" se toman los errores del último examen o, si no lo hay, hasta 10 conceptos con los vencidos primero (CU-10 p.4).
+- [ ] Se muestra el plan del repaso (subtemas, conceptos, minutos) (CU-10 p.5).
+- [ ] Por subtema: diagnóstico en una línea, re-explicación de 3 a 6 líneas con dónde releer, y 2 preguntas por concepto; solo la primera se registra en la cola (CU-10 p.6).
+- [ ] Con la cola vacía se informa y se sugiere un quiz (CU-10 p.4 alt.).
+
+### HU-30 Repaso dirigido por tema o subtema
+**CU:** CU-10 · **Prioridad:** Baja · **Estimación:** 2 · **Depende de:** HU-29
+
+- [ ] El campo Alcance permite elegir un tema o subtema del plan (CU-10 p.2).
+- [ ] Con 3 o más conceptos en cola de un subtema se sugiere releerlo entero (CU-10 p.7 alt.).
+- [ ] "Terminar repaso" conserva lo hecho y registra el log.
+
+### HU-31 Practicar con un quiz suelto
+**CU:** CU-12 · **Prioridad:** Baja · **Estimación:** 3 · **Depende de:** HU-22, SPK-06
+
+Como Estudiante, quiero practicar un tema puntual sin seguir el orden del plan.
+
+- [ ] "Practicar" permite elegir alcance ("Todo lo estudiado", tema o subtema) y cantidad (8 por defecto) (CU-12 p.2).
+- [ ] Sin subtemas estudiados, "Todo lo estudiado" no está disponible (CU-12 p.4 alt.).
+- [ ] Se registra el log y la cola, sin umbral ni cambio de estado de los subtemas.
+- [ ] Solo disponible si no hay un paso en curso.
+
+---
+
+## EP-04 Tutor
+
+### HU-32 Preguntarle al tutor
+**CU:** CU-14 · **Prioridad:** Alta · **Estimación:** 5 · **Depende de:** TEC-01, TEC-08
+
+Como Estudiante, quiero consultar dudas de teoría mientras estudio, basadas en mi material.
+
+- [ ] El panel Tutor aparece solo dentro de una materia, no en Calendario (CU-14 pre.).
+- [ ] El mensaje va al proceso del paso en curso o, si no hay paso, al proceso general (CU-14 p.3, RN-03).
+- [ ] La respuesta se muestra a medida que llega, cita la fuente y cierra con una pregunta de chequeo (CU-14 p.4–6).
+- [ ] Un tema todavía no estudiado se explica igual, indicando en qué subtema está (CU-14 p.4 alt.).
+- [ ] La conversación es la misma de la materia, retomada con `--resume` (RN-02).
+
+### HU-33 Manejar errores y consultas fuera de alcance en el chat
+**CU:** CU-14 · **Prioridad:** Media · **Estimación:** 2 · **Depende de:** HU-32
+
+- [ ] Una consulta fuera del alcance de la app recibe un rechazo (CU-14 p.4 alt., RN-07).
+- [ ] Si el agente no responde, el mensaje queda como no enviado con "Reintentar" (CU-14 exc.).
+- [ ] Durante el examen final el panel está deshabilitado.
+
+### HU-34 Pedir una pista durante un cuestionario
+**CU:** CU-15 · **Prioridad:** Media · **Estimación:** 3 · **Depende de:** HU-32, HU-22, SPK-09
+
+Como Estudiante, quiero pedir una pista cuando estoy trabado, sabiendo que esa pregunta cuenta con confianza 1.
+
+- [ ] Durante el cuestionario el panel muestra el aviso sobre las pistas (CU-15 p.1).
+- [ ] La pista no revela la respuesta (CU-15 p.3).
+- [ ] La confianza de la pregunta queda fija en 1 y los niveles 2 a 4 se deshabilitan (CU-15 p.4).
+- [ ] No disponible en el examen final.
+
+---
+
+## EP-05 Seguimiento
+
+### HU-35 Ver las tarjetas del Resumen de la materia
+**CU:** CU-17 · **Prioridad:** Alta · **Estimación:** 3 · **Depende de:** TEC-04
+
+Como Estudiante, quiero ver de un vistazo cómo voy en una materia.
+
+- [ ] Cuatro tarjetas: Progreso (% y tiempo hecho del total), Tiempo restante (con factor de ritmo), Repasos vencidos (con falsa seguridad) y Examen (fecha y días que faltan; "Sin fecha" si no hay) (CU-17 p.3).
+- [ ] Los valores se recalculan con el motor, sin usar al agente (CU-17 p.2, RN-01).
+
+### HU-36 Ver el gráfico de tiempo de estudio
+**CU:** CU-17 · **Prioridad:** Media · **Estimación:** 3 · **Depende de:** HU-35
+
+- [ ] Barras por día apiladas en lectura, cuestionarios y repasos, con el total de sesiones y horas (CU-17 p.4).
+- [ ] El control Rango (7D, 2S, 1M, Todo; 2S por defecto) recalcula el gráfico.
+
+### HU-37 Progreso y repasos de hoy siempre visibles
+**CU:** CU-17 · **Prioridad:** Alta · **Estimación:** 2 · **Depende de:** HU-35
+
+- [ ] La TopBar muestra la barra de progreso con el tiempo restante y los repasos de hoy (hechos / total).
+- [ ] "Hoy" en el Sidebar muestra solo el número de repasos del día.
+- [ ] Al achicar la ventana se oculta primero el indicador de repasos y después la barra de progreso (decisión de UI del 2026-12-05).
+
+### HU-38 Ver el calendario mensual
+**CU:** CU-18 · **Prioridad:** Media · **Estimación:** 3 · **Depende de:** TEC-04
+
+Como Estudiante, quiero ver qué repasos vencen cada día y cuándo rindo.
+
+- [ ] Grilla de lunes a domingo con el día actual resaltado, los repasos que vencen por día y los exámenes con su materia (CU-18 p.3).
+- [ ] Leyenda "Repasos que vencen" / "Examen"; el panel Tutor se oculta.
+- [ ] Se puede cambiar de mes (CU-18 p.3 alt.).
+
+### HU-39 Ir a la materia desde un examen del calendario
+**CU:** CU-18 · **Prioridad:** Baja · **Estimación:** 1 · **Depende de:** HU-38
+
+- [ ] Al presionar un examen se abre el Resumen de su materia (CU-18 p.3 alt.).
+
+### HU-40 Cargar o corregir la fecha de examen
+**CU:** CU-19 · **Prioridad:** Media · **Estimación:** 3 · **Depende de:** HU-38, SPK-07
+
+Como Estudiante, quiero cargar la fecha de examen sin volver a generar el plan.
+
+- [ ] "Editar fecha de examen" muestra Materia (lista de materias registradas, por nombre) y Fecha (precargada) (CU-19 p.2).
+- [ ] Una fecha pasada pide confirmación (CU-19 p.4 alt.).
+- [ ] Se actualizan el calendario y la tarjeta Examen del Resumen.
+
+---
+
+## Spikes de decisiones abiertas
+
+Cada spike tiene un timebox y termina con una decisión registrada en `.vibe-wise/project-map.md`. La numeración sigue la lista de decisiones abiertas del README de casos de uso.
+
+| ID | Pregunta | Bloquea | Timebox |
+|---|---|---|---|
+| SPK-01 | Punto de entrada en la UI para iniciar un paso de estudio, ahora que se quitó "Siguiente paso" de la TopBar | HU-10 | 2 h |
+| SPK-02 | Qué proceso del agente ejecuta la inicialización (`init`) | TEC-01, HU-06 | 2 h |
+| SPK-03 | Señal de "lectura lista": eventos de herramientas en stdout o file watcher | HU-14 | 4 h |
+| SPK-04 | Formato JSON de preguntas y respuestas entre el agente y el backend; si se modifica study-skills o es propio de SmartTutor | TEC-07 | 1 día |
+| SPK-05 | Mecanismo de guard rails del agente | TEC-08 | 1 día |
+| SPK-06 | Punto de entrada para el quiz suelto y para el examen diagnóstico | HU-31 | 2 h |
+| SPK-07 | Dónde se edita la fecha de examen: `config.md` o estado de la app | HU-40 | 2 h |
+| SPK-08 | Si el quiz que se repite después de "releer" vuelve a tener revancha | HU-20 | 1 h |
+| SPK-09 | Cómo distingue el Sistema un pedido de pista de una consulta de teoría durante el quiz | HU-34 | 1 h |
+| SPK-10 | Alcance de la búsqueda del Sidebar: solo títulos o también contenido | HU-09 | 1 h |
+| SPK-11 | Cómo se instala o empaqueta study-skills (Observaciones de CU-03) | HU-02 | 4 h |
+
+SPK-01 a SPK-10 siguen el mismo orden que la lista de decisiones abiertas del README de casos de uso.
+
+---
+
+## Correspondencia con Jira
+
+Cargado en el proyecto SMARTT el 2026-12-05. Las épicas son Epic; las HU son Story; los TEC y los spikes son Task. Cada issue tiene su épica como padre, prioridad (Alta→High, Media→Medium, Baja→Low), Story point estimate (salvo los spikes) y las etiquetas `CU-xx` o `tecnico`/`spike` e `iteracion-N`. Las dependencias están cargadas como vínculos "Blocks" (72).
+
+Si se cambia algo acá, hay que reflejarlo a mano en Jira (o al revés): no hay sincronización.
+
+| Backlog | Jira |
+|---|---|
+| EP-00 | [SMARTT-1](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-1) |
+| EP-01 | [SMARTT-2](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-2) |
+| EP-02 | [SMARTT-3](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-3) |
+| EP-03 | [SMARTT-4](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-4) |
+| EP-04 | [SMARTT-5](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-5) |
+| EP-05 | [SMARTT-6](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-6) |
+| TEC-01 | [SMARTT-9](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-9) |
+| TEC-02 | [SMARTT-10](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-10) |
+| TEC-03 | [SMARTT-18](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-18) |
+| TEC-04 | [SMARTT-25](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-25) |
+| TEC-05 | [SMARTT-11](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-11) |
+| TEC-06 | [SMARTT-26](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-26) |
+| TEC-07 | [SMARTT-27](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-27) |
+| TEC-08 | [SMARTT-49](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-49) |
+| HU-01 | [SMARTT-12](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-12) |
+| HU-02 | [SMARTT-13](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-13) |
+| HU-03 | [SMARTT-14](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-14) |
+| HU-04 | [SMARTT-15](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-15) |
+| HU-05 | [SMARTT-16](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-16) |
+| HU-06 | [SMARTT-19](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-19) |
+| HU-07 | [SMARTT-20](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-20) |
+| HU-08 | [SMARTT-21](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-21) |
+| HU-09 | [SMARTT-22](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-22) |
+| HU-10 | [SMARTT-30](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-30) |
+| HU-11 | [SMARTT-40](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-40) |
+| HU-12 | [SMARTT-41](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-41) |
+| HU-13 | [SMARTT-31](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-31) |
+| HU-14 | [SMARTT-32](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-32) |
+| HU-15 | [SMARTT-33](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-33) |
+| HU-16 | [SMARTT-34](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-34) |
+| HU-17 | [SMARTT-35](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-35) |
+| HU-18 | [SMARTT-42](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-42) |
+| HU-19 | [SMARTT-43](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-43) |
+| HU-20 | [SMARTT-44](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-44) |
+| HU-21 | [SMARTT-45](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-45) |
+| HU-22 | [SMARTT-28](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-28) |
+| HU-23 | [SMARTT-36](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-36) |
+| HU-24 | [SMARTT-37](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-37) |
+| HU-25 | [SMARTT-38](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-38) |
+| HU-26 | [SMARTT-46](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-46) |
+| HU-27 | [SMARTT-59](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-59) |
+| HU-28 | [SMARTT-60](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-60) |
+| HU-29 | [SMARTT-61](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-61) |
+| HU-30 | [SMARTT-62](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-62) |
+| HU-31 | [SMARTT-63](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-63) |
+| HU-32 | [SMARTT-50](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-50) |
+| HU-33 | [SMARTT-51](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-51) |
+| HU-34 | [SMARTT-52](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-52) |
+| HU-35 | [SMARTT-53](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-53) |
+| HU-36 | [SMARTT-54](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-54) |
+| HU-37 | [SMARTT-55](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-55) |
+| HU-38 | [SMARTT-56](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-56) |
+| HU-39 | [SMARTT-64](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-64) |
+| HU-40 | [SMARTT-65](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-65) |
+| SPK-01 | [SMARTT-23](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-23) |
+| SPK-02 | [SMARTT-7](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-7) |
+| SPK-03 | [SMARTT-29](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-29) |
+| SPK-04 | [SMARTT-24](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-24) |
+| SPK-05 | [SMARTT-47](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-47) |
+| SPK-06 | [SMARTT-57](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-57) |
+| SPK-07 | [SMARTT-58](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-58) |
+| SPK-08 | [SMARTT-39](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-39) |
+| SPK-09 | [SMARTT-48](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-48) |
+| SPK-10 | [SMARTT-17](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-17) |
+| SPK-11 | [SMARTT-8](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-8) |
+
+---
+
+## Fuera de alcance de v1
+
+No entran en este backlog. Se listan para no perderlos.
+
+| Ítem | Fuente |
+|---|---|
+| CU-F1 Importar material desde el campus (MCP UTN FRSF) | ROADMAP, diagrama futuro |
+| CU-F2 Consultar fechas de parciales en el campus | ROADMAP, diagrama futuro |
+| CU-F3 Elegir agente o modelo (Codex, modelos locales, MCP de la app) | ROADMAP, diagrama futuro |
+| CU-F4 Sincronizar materias en la nube (10 GB por cuenta) | ROADMAP, a largo plazo |
+| CU-F5 Suscripción al modelo hospedado (5 a 10 USD/mes) | ROADMAP, a largo plazo |
+| Aplicación móvil (Android e iOS) | ROADMAP, a largo plazo |
+| Pulido de UI diferido: animaciones y transiciones, errores visuales al redimensionar | project-map, UI Design |
