@@ -1,11 +1,19 @@
 # Learning Progress
 
 ## Pending decision
-Decision: analysis artifacts before more code (learner request 2026-12-05: wireframes, CU diagram, CU cards, class diagram). Stage: awaiting reasoning.
-Awaiting: learner's actors + use-case list (first artifact: CU diagram). Order of artifacts proposed by AI, not yet confirmed.
+Decision: class diagram (single view, PNG) — learner request 2026-12-06. Stage: Build checkpoint, awaiting learner's approach (abstraction level, classes/responsibilities, relationships).
+Done 2026-12-05/06 (AI proposals delivered on request): CU diagram + 19 fichas, backlog + Jira, architecture diagram (docs/arquitectura/, drawn from confirmed 2026-12-04 design; open items shown, not decided).
 Parked: agent↔backend contract (awaiting reasoning on instruction location + quiz request/response); to resume after CU cards.
 
+Sprint 1 walkthrough started 2026-12-08: SPK-02, study unit storage and SPK-11 confirmed (affect HU-02/03/04/05; docs CU-01/CU-03, backlog, Jira not yet updated; SMARTT-7/8 still To Do). Next: TEC-02 / TEC-05 (no deps), TEC-01. Class diagram checkpoint above still pending (asked 2026-12-08 whether to resume or park; no answer yet).
+
 ## Architecture: overall shape
+- Confirmed (Design checkpoint, 2026-12-08): SPK-02 init process (see project-map.md). Introduced: instances differ by lifetime and conversation, not by program (AI explained after learner asked what "qué proceso" meant).
+- Confirmed (Design checkpoint, 2026-12-08): SPK-11 fork smart-tutor-skills loaded via --plugin-dir (see project-map.md). Demonstrated: chose fork adapted to app contract and distinct plugin name to avoid collision.
+- Confirmed (Design checkpoint, 2026-12-08): study unit storage with ID-named folders (see project-map.md).
+- Demonstrated: proposed ID-named folders to decouple rename from agent session storage; weighed readability vs coupling and chose IDs; evaluated agent-at-root alternative after AI explained write confinement and rejected it.
+- Introduced: Claude Code stores sessions under ~/.claude/projects/<cwd with / → ->/ with cwd per line; writes confined to cwd, reads not (AI verified locally / explained).
+- Demonstrated: applied process-per-unit-of-work rule to init (instance ends with init) and avoided concurrent session use by showing a loading-only page without chat.
 - Demonstrated: data-driven state machine — agent writes definition with typed states, backend interprets per type (guards/events in code) and stores position. (AI had misread earlier answer as backend-generated JSON; corrected.)
 - Implemented (2026-12-05): UI shell components with mock data (AI additions approved: SummaryView, StudyTimeChart names; tokens; local Inter; overlay titlebar; mocks; no router).
 - Confirmed (2026-12-05): UI design sketch v1 + component naming (PascalCase by UI role, compound prefixes).
