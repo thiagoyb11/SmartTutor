@@ -4,17 +4,17 @@
 <colgroup><col width="22%"><col width="39%"><col width="39%"></colgroup>
 <tr><th align="left">ID</th><td colspan="2">CU-04</td></tr>
 <tr><th align="left">Nombre</th><td colspan="2">Estudiar siguiente paso</td></tr>
-<tr><th align="left">Breve descripción</th><td colspan="2">Inicia una sesión de estudio de la materia en la que el Sistema decide qué toca: primero los repasos vencidos y después el siguiente paso del plan.</td></tr>
+<tr><th align="left">Breve descripción</th><td colspan="2">Inicia una sesión de estudio de la unidad en la que el Sistema decide qué toca: primero los repasos vencidos y después el siguiente paso del plan.</td></tr>
 <tr><th align="left">Prioridad</th><td colspan="2">Alta</td></tr>
 <tr><th align="left">Complejidad</th><td colspan="2">Alta</td></tr>
 <tr><th align="left">Actor principal</th><td colspan="2">Estudiante</td></tr>
-<tr><th align="left">Actores secundarios</th><td colspan="2">Agente IA (Claude Code + study-skills)</td></tr>
-<tr><th align="left">Precondiciones</th><td colspan="2">- La materia tiene plan de estudio.<br>- El agente está configurado y disponible.<br>- No hay otro paso de estudio en curso en la materia.</td></tr>
+<tr><th align="left">Actores secundarios</th><td colspan="2">Agente IA (Claude Code + smart-tutor-skills)</td></tr>
+<tr><th align="left">Precondiciones</th><td colspan="2">- La unidad de estudio tiene plan de estudio.<br>- El agente está configurado y disponible.<br>- No hay otro paso de estudio en curso en la unidad de estudio.</td></tr>
 <tr><th align="left" rowspan="2">Postcondiciones</th><td colspan="2"><b>Éxito:</b> El paso queda registrado en <code>plan.md</code> y <code>log.md</code>; la cola de repaso y el progreso quedan actualizados y el estado persistido apunta al siguiente paso.</td></tr>
 <tr><td colspan="2"><b>Fracaso:</b> El estado persistido queda en el último estado completado; el paso no se registra.</td></tr>
 <tr><th align="left" colspan="2">Flujo Principal</th><th align="left">Flujo Alternativo</th></tr>
-<tr><td colspan="2" valign="top">1- El caso de uso comienza cuando el Estudiante presiona “Estudiar” en una materia.</td><td valign="top"></td></tr>
-<tr><td colspan="2" valign="top">2- El Sistema lanza el proceso del Agente de la materia retomando su conversación (<code>--resume</code>) y muestra un indicador de carga.</td><td valign="top"></td></tr>
+<tr><td colspan="2" valign="top">1- El caso de uso comienza cuando el Estudiante presiona “Estudiar” en una unidad de estudio.</td><td valign="top"></td></tr>
+<tr><td colspan="2" valign="top">2- El Sistema lanza el proceso del Agente de la unidad de estudio retomando su conversación (<code>--resume</code>) y muestra un indicador de carga.</td><td valign="top"></td></tr>
 <tr><td colspan="2" valign="top">3- El Sistema recalcula el progreso y actualiza en la TopBar la barra de progreso (tiempo hecho, total y restante) y los repasos de hoy (hechos / total).</td><td valign="top"></td></tr>
 <tr><td colspan="2" valign="top">4- Punto de extensión: “RepasosVencidos”.</td><td valign="top"></td></tr>
 <tr><td colspan="2" valign="top">5- Si se hicieron repasos, el Sistema pregunta “¿Seguís con el plan?” con los botones “Seguir” y “Cortar acá”, y el Estudiante presiona “Seguir”.</td><td valign="top">5- El Estudiante presiona “Cortar acá”.<br>5.1- Sigue en el paso 10.</td></tr>

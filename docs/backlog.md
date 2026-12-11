@@ -16,7 +16,7 @@ Es una **propuesta para revisar**: el orden, las estimaciones y la división de 
 - **Prioridad:** Alta / Media / Baja, la misma de la ficha del caso de uso.
 - **Estimación:** puntos de historia (Fibonacci: 1, 2, 3, 5, 8, 13). Son una estimación inicial basada en la complejidad de la ficha; recalibrar después de la primera iteración.
 - **Criterios de aceptación:** salen de los flujos de la ficha; entre paréntesis se cita el paso (por ejemplo, `CU-06 p.13`). Las reglas de negocio `RN-xx` son las del README de casos de uso.
-- Los nombres de botones que no existen en el shell de UI ("Agregar materia", "Estudiar", "Pausar", "Practicar", etc.) son propuestas, igual que en las fichas.
+- Los nombres de botones que no existen en el shell de UI ("Agregar unidad de estudio", "Estudiar", "Pausar", "Practicar", etc.) son propuestas, igual que en las fichas.
 - Una historia está **terminada** cuando cumple sus criterios de aceptación, `npm run build` pasa, el comportamiento se probó en la app de escritorio y el estado persistido sobrevive a cerrar y reabrir la app (cuando aplica RN-04 / RN-05).
 
 ## Resumen
@@ -24,13 +24,13 @@ Es una **propuesta para revisar**: el orden, las estimaciones y la división de 
 | Épica | Nombre | Casos de uso | Historias | Puntos |
 |---|---|---|---|---|
 | EP-00 | Plataforma y motor de estudio | — (habilitadores) | TEC-01 a TEC-08 | 50 |
-| EP-01 | Configuración | CU-03 | HU-01 a HU-02 | 5 |
-| EP-02 | Materias | CU-01, CU-02, CU-16 | HU-03 a HU-09 | 23 |
+| EP-01 | Configuración | CU-03 | HU-01 a HU-02 | 4 |
+| EP-02 | Unidades de estudio | CU-01, CU-02, CU-16 | HU-03 a HU-09 | 23 |
 | EP-03 | Estudio | CU-04 a CU-13 | HU-10 a HU-31 | 75 |
 | EP-04 | Tutor | CU-14, CU-15 | HU-32 a HU-34 | 10 |
 | EP-05 | Seguimiento | CU-17, CU-18, CU-19 | HU-35 a HU-40 | 15 |
-| — | Spikes de decisiones abiertas | — | SPK-01 a SPK-11 | timebox |
-| **Total** | | **19 CU** | **8 TEC + 40 HU** | **178** |
+| — | Spikes de decisiones abiertas | — | SPK-01 a SPK-13 | timebox |
+| **Total** | | **19 CU** | **8 TEC + 40 HU** | **177** |
 
 ## Orden sugerido de entrega
 
@@ -38,8 +38,8 @@ El criterio es tener lo antes posible **un subtema estudiable de punta a punta**
 
 | Iteración | Objetivo | Contenido | Puntos |
 |---|---|---|---|
-| 1 | Hablar con el agente y tener una materia | SPK-02, SPK-11, TEC-01, TEC-02, TEC-05, HU-01, HU-02, HU-03, HU-04, HU-05 | 27 |
-| 2 | Plan de estudio y lectura | SPK-10, TEC-03, HU-06, HU-07, HU-08, HU-09 | 22 |
+| 1 | Hablar con el agente y tener una unidad de estudio | SPK-02, SPK-11, TEC-01, TEC-02, TEC-05, HU-01, HU-02, HU-03, HU-04, HU-05 | 26 |
+| 2 | Plan de estudio y lectura | SPK-10, SPK-12, SPK-13, TEC-03, HU-06, HU-07, HU-08, HU-09 | 22 |
 | 3 | Motor, máquina de estados y cuestionarios | SPK-01, SPK-04, TEC-04, TEC-06, TEC-07, HU-22 | 31 |
 | 4 | Un subtema completo | SPK-03, HU-10, HU-13, HU-14, HU-15, HU-16, HU-17, HU-23, HU-24, HU-25 | 29 |
 | 5 | Ciclo de estudio diario | SPK-08, HU-11, HU-12, HU-18, HU-19, HU-20, HU-21, HU-26 | 23 |
@@ -52,7 +52,7 @@ Cada spike está en la misma iteración que lo que bloquea, o antes. Los puntos 
 
 | Caso de uso | Historias |
 |---|---|
-| CU-01 Crear materia | HU-03, HU-04, HU-05 |
+| CU-01 Crear unidad de estudio | HU-03, HU-04, HU-05 |
 | CU-02 Inicializar plan de estudio | HU-06, HU-07 |
 | CU-03 Configurar agente | HU-01, HU-02 |
 | CU-04 Estudiar siguiente paso | HU-10, HU-11, HU-12 |
@@ -68,7 +68,7 @@ Cada spike está en la misma iteración que lo que bloquea, o antes. Los puntos 
 | CU-14 Consultar al tutor | HU-32, HU-33 |
 | CU-15 Pedir pista | HU-34 |
 | CU-16 Consultar lectura | HU-08, HU-09 |
-| CU-17 Consultar resumen de la materia | HU-35, HU-36, HU-37 |
+| CU-17 Consultar resumen de la unidad de estudio | HU-35, HU-36, HU-37 |
 | CU-18 Consultar calendario | HU-38, HU-39 |
 | CU-19 Registrar fecha de examen | HU-40 |
 
@@ -83,10 +83,13 @@ Habilitadores del backend en Rust que usan varias historias. Salen de "Component
 
 Lanzar y administrar `claude -p` desde el backend.
 
-- [ ] Lanza `claude -p` en la carpeta de la materia y se comunica por stdin/stdout con stream-json, sin HTTP.
-- [ ] Reutiliza siempre la conversación de la materia con `--resume`; crea una nueva solo si no existe (RN-02).
+- [ ] Lanza `claude -p` en la carpeta de la unidad de estudio (`~/SmartTutor/<id>/`, RN-13) y se comunica por stdin/stdout con stream-json, sin HTTP.
+- [ ] Cada instancia se lanza con `--plugin-dir` apuntando a `smart-tutor-skills`, empaquetado como recurso de la app, e invoca las skills por su nombre completo (`smart-tutor-skills:<skill>`) (SPK-11).
+- [ ] La inicialización corre en una instancia propia que crea la conversación de la unidad de estudio y termina con la inicialización; si falla o se cancela, la conversación se descarta (SPK-02, RN-02).
+- [ ] Después reutiliza siempre esa conversación con `--resume` (RN-02).
 - [ ] Un proceso por paso de estudio, vivo durante todo el paso. Fuera de un paso usa un proceso general, que se reutiliza si está vivo y termina cuando empieza un paso o se cierra la app (RN-03).
-- [ ] Reenvía al frontend la salida a medida que llega, para el indicador de carga y las respuestas en vivo.
+- [ ] Reenvía al frontend la salida a medida que llega: la traza de razonamiento durante la inicialización y las respuestas en vivo. Se verifica si stream-json entrega el razonamiento completo, resumido o nada, según modelo y configuración.
+- [ ] Se prueba si `--setting-sources` sin `user` oculta los plugins instalados por el Estudiante sin romper su login; si funciona, se pasa a SPK-05.
 - [ ] Detecta si el proceso termina con error y lo informa al frontend para ofrecer "Reintentar".
 
 ### TEC-02 Capa de IPC entre el frontend y el backend
@@ -113,7 +116,7 @@ Puerto de `scripts/study.py` de study-skills. El agente no lo llama (RN-01).
 - [ ] Puntaje del quiz con RN-08 (una correcta con confianza 1 no cuenta) y calibración por nivel de confianza.
 - [ ] Cola de repaso: alta por clasificación (RN-09), review-update, intervalos de 1, 3 y 7 días, aprendido con 3 aciertos seguidos y un avance por día como máximo (RN-11).
 - [ ] Conceptos vencidos (due), ordenados por prioridad, y cantidad de repasos que vencen por día.
-- [ ] Progreso de la materia y filas del log.
+- [ ] Progreso de la unidad de estudio y filas del log.
 - [ ] Tests unitarios que comparan sus resultados con los de `study.py` para las mismas entradas.
 
 ### TEC-05 Persistencia del estado de la sesión
@@ -143,7 +146,7 @@ Modela el ciclo `next` de la máquina de estados v2 de `project-map.md`.
 ### TEC-08 Guard rails del agente
 **Prioridad:** Alta · **Estimación:** 3 · **Depende de:** SPK-05
 
-- [ ] El agente solo puede actuar dentro de la carpeta de la materia y con las herramientas que la app habilita (RN-07).
+- [ ] El agente solo puede actuar dentro de la carpeta de la unidad de estudio y con las herramientas que la app habilita (RN-07).
 - [ ] Una consulta fuera del alcance recibe un rechazo (CU-14 p.4).
 
 ---
@@ -161,59 +164,64 @@ Como Estudiante, quiero que la app detecte mi Claude Code y mi sesión iniciada,
 - [ ] La app nunca pide ni guarda credenciales.
 - [ ] La ruta válida queda guardada y se muestra "Agente listo: Claude Code".
 
-### HU-02 Verificar study-skills y degradar sin agente
-**CU:** CU-03 · **Prioridad:** Alta · **Estimación:** 2 · **Depende de:** HU-01, SPK-11
+### HU-02 Degradar sin agente
+**CU:** CU-03 · **Prioridad:** Alta · **Estimación:** 1 · **Depende de:** HU-01
 
-Como Estudiante, quiero saber si falta algo para que funcione el agente y poder seguir usando lo demás.
+Como Estudiante, quiero poder seguir usando la app aunque el agente no esté disponible.
 
-- [ ] Si study-skills no está disponible, muestra "Falta study-skills" con las instrucciones (CU-03 p.5 alt.).
-- [ ] Sin agente, se deshabilitan las acciones que lo requieren; lectura, resumen y calendario siguen disponibles.
+- [ ] Sin agente, se deshabilitan las acciones que lo requieren; lectura, resumen y calendario siguen disponibles (CU-03 postcondición de fracaso).
+- [ ] No se verifica study-skills: `smart-tutor-skills` viene empaquetado con la app (SPK-11).
 
 ---
 
-## EP-02 Materias
+## EP-02 Unidades de estudio
 
-### HU-03 Agregar una materia desde una carpeta
+### HU-03 Agregar una unidad de estudio con su material
 **CU:** CU-01 · **Prioridad:** Alta · **Estimación:** 3 · **Depende de:** TEC-02
 
-Como Estudiante, quiero agregar una materia eligiendo la carpeta con mi material, para estudiar cada materia por separado.
+Como Estudiante, quiero agregar una unidad de estudio cargando mi material, para preparar cada examen por separado.
 
-- [ ] "Agregar materia" abre el selector de carpetas del sistema operativo (CU-01 p.1–3).
-- [ ] Una carpeta ya registrada no se duplica: se muestra el aviso y se abre la materia existente (CU-01 p.4 alt.).
-- [ ] Si la carpeta no tiene archivos de estudio, se advierte y se puede continuar o cancelar (CU-01 p.4 alt.).
+- [ ] "Agregar unidad de estudio" abre un formulario con Nombre, Tipo (Materia, Tema, Unidad temática, Otro; opcional y solo descriptivo), Fecha del examen (opcional, desde hoy) y un área para arrastrar y soltar archivos con "Elegir archivos" (CU-01 p.1–2).
+- [ ] Hace falta al menos un archivo y solo se aceptan tipos de estudio (`.pdf`, `.pptx`, `.key`, `.docx`, `.md`, `.tex`, `.txt`, `.ipynb` o código); los rechazados se listan con "Quitar y continuar" y "Volver" (CU-01 p.4 alt.).
+- [ ] "Cargar material" crea `~/SmartTutor/<id>/` con un ID fijo, copia los archivos tal como se soltaron y guarda nombre, tipo y fecha en el archivo de metadatos (CU-01 p.5, RN-13).
+- [ ] Si la copia falla, se borra la carpeta creada y se muestra "No se pudo copiar el material" (CU-01 p.5 alt.).
+- [ ] Al terminar la copia arranca la inicialización del plan (CU-01 p.6).
 
-### HU-04 Nombrar la materia
+### HU-04 Nombrar la unidad de estudio
 **CU:** CU-01 · **Prioridad:** Alta · **Estimación:** 1 · **Depende de:** HU-03
 
-- [ ] El nombre viene precargado con el de la carpeta; es obligatorio, de hasta 80 caracteres y no puede repetirse (CU-01 p.5–7).
-- [ ] Un nombre inválido muestra "Ingresá un nombre que no use otra materia".
+- [ ] El nombre es obligatorio, de hasta 80 caracteres y no puede repetirse (CU-01 p.2 y p.4).
+- [ ] El nombre se guarda en el archivo de metadatos, no en el nombre de la carpeta (RN-13).
+- [ ] Un nombre inválido muestra "Ingresá un nombre que no use otra unidad de estudio".
 
-### HU-05 Ver las materias en el Sidebar
+### HU-05 Ver las unidades de estudio en el Sidebar
 **CU:** CU-01 · **Prioridad:** Alta · **Estimación:** 2 · **Depende de:** HU-03
 
-- [ ] Cada materia aparece dentro de "Materias" con su "Resumen" y sus lecturas (CU-01 p.10).
-- [ ] Una materia sin plan muestra en su Resumen el botón "Inicializar plan".
-- [ ] Las materias persisten entre sesiones de la app.
+- [ ] Cada unidad de estudio aparece dentro de "Unidades de estudio" con su "Resumen" y sus lecturas (CU-01 p.7).
+- [ ] La app muestra el ID de cada unidad de estudio para poder ubicar su carpeta (RN-13).
+- [ ] Una unidad de estudio sin plan muestra en su Resumen el botón "Inicializar plan".
+- [ ] Las unidades de estudio persisten entre sesiones de la app, a partir de los metadatos de cada carpeta de `~/SmartTutor/`.
 
 ### HU-06 Generar el plan de estudio con el agente
 **CU:** CU-02 · **Prioridad:** Alta · **Estimación:** 8 · **Depende de:** TEC-01, TEC-03, SPK-02
 
 Como Estudiante, quiero que el agente arme un plan de temas y subtemas con mi material, para no tener que organizarlo a mano.
 
-- [ ] Durante el proceso se ve un indicador de carga (CU-02 p.2).
-- [ ] El Estudiante responde en una sola tanda lo que el agente no pudo inferir: fecha del examen (opcional, desde hoy), formato, temas que entran y fuente principal si hay varias (CU-02 p.5).
-- [ ] Se generan `study/config.md` y `study/plan.md`, con subtemas de 10 a 15 min y fuente, tiempo y 3 a 5 puntos clave cada uno (CU-02 p.7–8).
-- [ ] Si el plan es inválido, se muestra "No se pudo generar el plan" con "Reintentar" (CU-02 p.9 alt.).
-- [ ] "Cancelar" termina el proceso sin escribir el plan.
+- [ ] La inicialización corre en una instancia propia del agente, que crea la conversación de la unidad de estudio (CU-02 p.2).
+- [ ] Durante la inicialización se ve una página propia, sin panel Tutor, con la traza de razonamiento del agente; si no llega razonamiento, se muestra "El agente está trabajando…" (CU-02 p.3).
+- [ ] El Estudiante responde, como un cuestionario de la app y en una sola tanda, lo que el agente no pudo inferir: fecha del examen (solo si no se cargó al crear la unidad de estudio), formato, temas que entran y fuente principal si hay varias (CU-02 p.6).
+- [ ] Se generan `study/config.md` y `study/plan.md`, con subtemas de 10 a 15 min y fuente, tiempo y 3 a 5 puntos clave cada uno (CU-02 p.8–9).
+- [ ] Si el plan es inválido, se descarta la conversación y se muestra "No se pudo generar el plan" con "Reintentar" (CU-02 p.10 alt.).
+- [ ] "Cancelar" termina la instancia sin escribir el plan y descarta la conversación creada.
 - [ ] Al terminar se abre el Resumen con el plan y la fecha aparece en el calendario.
 
-### HU-07 Incorporar material nuevo a una materia
-**CU:** CU-02 · **Prioridad:** Media · **Estimación:** 3 · **Depende de:** HU-06
+### HU-07 Rehacer la planificación con material nuevo
+**CU:** CU-02 · **Prioridad:** Media · **Estimación:** 3 · **Depende de:** HU-06, SPK-12, SPK-13
 
 Como Estudiante, quiero sumar material nuevo sin perder lo que ya estudié.
 
-- [ ] "Actualizar material" agrega temas y subtemas nuevos sin tocar estados ni resultados existentes (CU-02 p.3 alt.).
-- [ ] Una carpeta con un `study/` previo de study-skills se registra sin reinicializar (CU-01 obs.).
+- [ ] "Rehacer planificación" incorpora el material nuevo según lo que se decida en SPK-12: regenerar el plan o agregar temas sin tocar estados ni resultados (CU-02 p.4 alt.).
+- [ ] Importar una carpeta con un `study/` previo de study-skills, según lo que se decida en SPK-13 (CU-01 obs.).
 - [ ] Se muestran los datos del examen precargados para corregirlos si cambiaron.
 
 ### HU-08 Leer una lectura desde el Sidebar
@@ -226,10 +234,10 @@ Como Estudiante, quiero releer cualquier lectura ya generada, para repasar cuand
 - [ ] Una lectura no generada muestra "Esta lectura se genera cuando empieces el subtema" (CU-16 p.2 alt.).
 - [ ] Durante un cuestionario el Sidebar está bloqueado (RN-12).
 
-### HU-09 Buscar materias y lecturas
+### HU-09 Buscar unidades de estudio y lecturas
 **CU:** CU-16 · **Prioridad:** Media · **Estimación:** 3 · **Depende de:** HU-08, SPK-10
 
-- [ ] "Buscar" (⌘K) filtra materias y lecturas por título (CU-16 p.1 alt.).
+- [ ] "Buscar" (⌘K) filtra unidades de estudio y lecturas por título (CU-16 p.1 alt.).
 - [ ] Al elegir un resultado se abre la lectura.
 
 ---
@@ -245,7 +253,7 @@ Como Estudiante, quiero presionar un solo botón y que la app sepa qué me toca 
 - [ ] La TopBar muestra el progreso (hecho, total, restante) y los repasos de hoy (CU-04 p.3).
 - [ ] El paso se elige con el orden de la ficha: estado guardado, quiz intermedio, subtema pendiente, examen final, plan terminado (CU-04 p.6).
 - [ ] Con el plan terminado se informa y se sugiere un repaso dirigido (CU-04 p.6 alt.).
-- [ ] No se puede iniciar un paso si ya hay otro en curso en la materia.
+- [ ] No se puede iniciar un paso si ya hay otro en curso en la unidad de estudio.
 
 ### HU-11 Ver el resumen del paso y decidir si sigo
 **CU:** CU-04 · **Prioridad:** Alta · **Estimación:** 3 · **Depende de:** HU-10, TEC-04
@@ -435,11 +443,11 @@ Como Estudiante, quiero practicar un tema puntual sin seguir el orden del plan.
 
 Como Estudiante, quiero consultar dudas de teoría mientras estudio, basadas en mi material.
 
-- [ ] El panel Tutor aparece solo dentro de una materia, no en Calendario (CU-14 pre.).
+- [ ] El panel Tutor aparece solo dentro de una unidad de estudio, no en Calendario (CU-14 pre.).
 - [ ] El mensaje va al proceso del paso en curso o, si no hay paso, al proceso general (CU-14 p.3, RN-03).
 - [ ] La respuesta se muestra a medida que llega, cita la fuente y cierra con una pregunta de chequeo (CU-14 p.4–6).
 - [ ] Un tema todavía no estudiado se explica igual, indicando en qué subtema está (CU-14 p.4 alt.).
-- [ ] La conversación es la misma de la materia, retomada con `--resume` (RN-02).
+- [ ] La conversación es la misma de la unidad de estudio, retomada con `--resume` (RN-02).
 
 ### HU-33 Manejar errores y consultas fuera de alcance en el chat
 **CU:** CU-14 · **Prioridad:** Media · **Estimación:** 2 · **Depende de:** HU-32
@@ -462,10 +470,10 @@ Como Estudiante, quiero pedir una pista cuando estoy trabado, sabiendo que esa p
 
 ## EP-05 Seguimiento
 
-### HU-35 Ver las tarjetas del Resumen de la materia
+### HU-35 Ver las tarjetas del Resumen de la unidad de estudio
 **CU:** CU-17 · **Prioridad:** Alta · **Estimación:** 3 · **Depende de:** TEC-04
 
-Como Estudiante, quiero ver de un vistazo cómo voy en una materia.
+Como Estudiante, quiero ver de un vistazo cómo voy en una unidad de estudio.
 
 - [ ] Cuatro tarjetas: Progreso (% y tiempo hecho del total), Tiempo restante (con factor de ritmo), Repasos vencidos (con falsa seguridad) y Examen (fecha y días que faltan; "Sin fecha" si no hay) (CU-17 p.3).
 - [ ] Los valores se recalculan con el motor, sin usar al agente (CU-17 p.2, RN-01).
@@ -488,21 +496,21 @@ Como Estudiante, quiero ver de un vistazo cómo voy en una materia.
 
 Como Estudiante, quiero ver qué repasos vencen cada día y cuándo rindo.
 
-- [ ] Grilla de lunes a domingo con el día actual resaltado, los repasos que vencen por día y los exámenes con su materia (CU-18 p.3).
+- [ ] Grilla de lunes a domingo con el día actual resaltado, los repasos que vencen por día y los exámenes con su unidad de estudio (CU-18 p.3).
 - [ ] Leyenda "Repasos que vencen" / "Examen"; el panel Tutor se oculta.
 - [ ] Se puede cambiar de mes (CU-18 p.3 alt.).
 
-### HU-39 Ir a la materia desde un examen del calendario
+### HU-39 Ir a la unidad de estudio desde un examen del calendario
 **CU:** CU-18 · **Prioridad:** Baja · **Estimación:** 1 · **Depende de:** HU-38
 
-- [ ] Al presionar un examen se abre el Resumen de su materia (CU-18 p.3 alt.).
+- [ ] Al presionar un examen se abre el Resumen de su unidad de estudio (CU-18 p.3 alt.).
 
 ### HU-40 Cargar o corregir la fecha de examen
 **CU:** CU-19 · **Prioridad:** Media · **Estimación:** 3 · **Depende de:** HU-38, SPK-07
 
 Como Estudiante, quiero cargar la fecha de examen sin volver a generar el plan.
 
-- [ ] "Editar fecha de examen" muestra Materia (lista de materias registradas, por nombre) y Fecha (precargada) (CU-19 p.2).
+- [ ] "Editar fecha de examen" muestra Unidad de estudio (lista de unidades de estudio registradas, por nombre) y Fecha (precargada) (CU-19 p.2).
 - [ ] Una fecha pasada pide confirmación (CU-19 p.4 alt.).
 - [ ] Se actualizan el calendario y la tarjeta Examen del Resumen.
 
@@ -515,7 +523,7 @@ Cada spike tiene un timebox y termina con una decisión registrada en `.vibe-wis
 | ID | Pregunta | Bloquea | Timebox |
 |---|---|---|---|
 | SPK-01 | Punto de entrada en la UI para iniciar un paso de estudio, ahora que se quitó "Siguiente paso" de la TopBar | HU-10 | 2 h |
-| SPK-02 | Qué proceso del agente ejecuta la inicialización (`init`) | TEC-01, HU-06 | 2 h |
+| SPK-02 | Qué proceso del agente ejecuta la inicialización (`init`). **Resuelto el 2026-12-08:** instancia propia que crea la conversación de la unidad de estudio (CU-02) | TEC-01, HU-06 | 2 h |
 | SPK-03 | Señal de "lectura lista": eventos de herramientas en stdout o file watcher | HU-14 | 4 h |
 | SPK-04 | Formato JSON de preguntas y respuestas entre el agente y el backend; si se modifica study-skills o es propio de SmartTutor | TEC-07 | 1 día |
 | SPK-05 | Mecanismo de guard rails del agente | TEC-08 | 1 día |
@@ -524,9 +532,11 @@ Cada spike tiene un timebox y termina con una decisión registrada en `.vibe-wis
 | SPK-08 | Si el quiz que se repite después de "releer" vuelve a tener revancha | HU-20 | 1 h |
 | SPK-09 | Cómo distingue el Sistema un pedido de pista de una consulta de teoría durante el quiz | HU-34 | 1 h |
 | SPK-10 | Alcance de la búsqueda del Sidebar: solo títulos o también contenido | HU-09 | 1 h |
-| SPK-11 | Cómo se instala o empaqueta study-skills (Observaciones de CU-03) | HU-02 | 4 h |
+| SPK-11 | Cómo se instala o empaqueta study-skills (Observaciones de CU-03). **Resuelto el 2026-12-08:** fork `smart-tutor-skills` empaquetado con la app y cargado con `--plugin-dir` (CU-03) | TEC-01 | 4 h |
+| SPK-12 | Si "Rehacer planificación" regenera el plan entero o agrega el material nuevo sin tocar estados ni resultados | HU-07 | 2 h |
+| SPK-13 | Si se puede importar una carpeta que ya tiene `study/` de study-skills, y cómo | HU-07 | 2 h |
 
-SPK-01 a SPK-10 siguen el mismo orden que la lista de decisiones abiertas del README de casos de uso.
+SPK-01 a SPK-10 siguen el mismo orden que la lista de decisiones abiertas del README de casos de uso; SPK-11 a SPK-13 son los puntos 11 a 13 de esa lista.
 
 ---
 
@@ -603,6 +613,8 @@ Si se cambia algo acá, hay que reflejarlo a mano en Jira (o al revés): no hay 
 | SPK-09 | [SMARTT-48](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-48) |
 | SPK-10 | [SMARTT-17](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-17) |
 | SPK-11 | [SMARTT-8](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-8) |
+| SPK-12 | [SMARTT-69](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-69) |
+| SPK-13 | [SMARTT-70](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-70) |
 
 ---
 
@@ -615,7 +627,7 @@ No entran en este backlog. Se listan para no perderlos.
 | CU-F1 Importar material desde el campus (MCP UTN FRSF) | ROADMAP, diagrama futuro |
 | CU-F2 Consultar fechas de parciales en el campus | ROADMAP, diagrama futuro |
 | CU-F3 Elegir agente o modelo (Codex, modelos locales, MCP de la app) | ROADMAP, diagrama futuro |
-| CU-F4 Sincronizar materias en la nube (10 GB por cuenta) | ROADMAP, a largo plazo |
+| CU-F4 Sincronizar unidades de estudio en la nube (10 GB por cuenta) | ROADMAP, a largo plazo |
 | CU-F5 Suscripción al modelo hospedado (5 a 10 USD/mes) | ROADMAP, a largo plazo |
 | Aplicación móvil (Android e iOS) | ROADMAP, a largo plazo |
 | Pulido de UI diferido: animaciones y transiciones, errores visuales al redimensionar | project-map, UI Design |

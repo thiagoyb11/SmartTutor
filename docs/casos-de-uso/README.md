@@ -27,8 +27,8 @@ El sistema es **SmartTutor**: frontend (React) + backend (Rust/Tauri). Dentro de
 
 | Actor | Tipo | Descripción |
 |---|---|---|
-| **Estudiante** | Principal, humano | Usuario de la app. Tiene una carpeta por materia con su material (PDFs, slides, apuntes, exámenes viejos) y Claude Code instalado con su propia sesión iniciada. |
-| **Agente IA (Claude Code + study-skills)** | Secundario, sistema externo | Proceso `claude -p` lanzado por el backend y comunicado por stdin/stdout (stream-json). Hace todo el trabajo no determinístico: clasificar el material, dividir en temas/subtemas, escribir lecturas, generar y corregir preguntas, re-explicar y hacer de tutor. No llama a `study.py` ni decide transiciones. |
+| **Estudiante** | Principal, humano | Usuario de la app. Carga el material de cada examen (PDFs, slides, apuntes, exámenes viejos), que la app copia a una carpeta propia por unidad de estudio, y tiene Claude Code instalado con su propia sesión iniciada. |
+| **Agente IA (Claude Code + smart-tutor-skills)** | Secundario, sistema externo | Proceso `claude -p` lanzado por el backend y comunicado por stdin/stdout (stream-json). Hace todo el trabajo no determinístico: clasificar el material, dividir en temas/subtemas, escribir lecturas, generar y corregir preguntas, re-explicar y hacer de tutor. No llama a `study.py` ni decide transiciones. |
 
 Actores futuros (ver diagrama futuro): Campus Virtual UTN FRSF (MCP), otros agentes/modelos locales, servicio en la nube de SmartTutor.
 
@@ -36,8 +36,8 @@ Actores futuros (ver diagrama futuro): Campus Virtual UTN FRSF (MCP), otros agen
 
 | ID | Caso de uso | Actor principal | Agente | Paquete | Prioridad | Complejidad |
 |---|---|---|---|---|---|---|
-| CU-01 | [Crear materia](fichas/CU-01-crear-materia.md) | Estudiante | (vía CU-02) | Materias | Alta | Baja |
-| CU-02 | [Inicializar plan de estudio](fichas/CU-02-inicializar-plan-de-estudio.md) | Estudiante | Sí | Materias | Alta | Alta |
+| CU-01 | [Crear unidad de estudio](fichas/CU-01-crear-unidad-de-estudio.md) | Estudiante | (vía CU-02) | Unidades de estudio | Alta | Baja |
+| CU-02 | [Inicializar plan de estudio](fichas/CU-02-inicializar-plan-de-estudio.md) | Estudiante | Sí | Unidades de estudio | Alta | Alta |
 | CU-03 | [Configurar agente](fichas/CU-03-configurar-agente.md) | Estudiante | Sí | Configuración | Alta | Media |
 | CU-04 | [Estudiar siguiente paso](fichas/CU-04-estudiar-siguiente-paso.md) | Estudiante | Sí | Estudio | Alta | Alta |
 | CU-05 | [Realizar repasos espaciados](fichas/CU-05-realizar-repasos-espaciados.md) | Estudiante | Sí | Estudio | Alta | Media |
@@ -51,8 +51,8 @@ Actores futuros (ver diagrama futuro): Campus Virtual UTN FRSF (MCP), otros agen
 | CU-13 | [Pausar y reanudar estudio](fichas/CU-13-pausar-y-reanudar-estudio.md) | Estudiante | No | Estudio | Alta | Media |
 | CU-14 | [Consultar al tutor](fichas/CU-14-consultar-al-tutor.md) | Estudiante | Sí | Tutor | Alta | Media |
 | CU-15 | [Pedir pista](fichas/CU-15-pedir-pista.md) | Estudiante | Sí | Tutor | Media | Baja |
-| CU-16 | [Consultar lectura](fichas/CU-16-consultar-lectura.md) | Estudiante | No | Materias | Alta | Baja |
-| CU-17 | [Consultar resumen de la materia](fichas/CU-17-consultar-resumen-de-la-materia.md) | Estudiante | No | Seguimiento | Alta | Media |
+| CU-16 | [Consultar lectura](fichas/CU-16-consultar-lectura.md) | Estudiante | No | Unidades de estudio | Alta | Baja |
+| CU-17 | [Consultar resumen de la unidad de estudio](fichas/CU-17-consultar-resumen-de-la-unidad-de-estudio.md) | Estudiante | No | Seguimiento | Alta | Media |
 | CU-18 | [Consultar calendario](fichas/CU-18-consultar-calendario.md) | Estudiante | No | Seguimiento | Media | Baja |
 | CU-19 | [Registrar fecha de examen](fichas/CU-19-registrar-fecha-de-examen.md) | Estudiante | No | Seguimiento | Media | Baja |
 
@@ -63,7 +63,7 @@ Reglas compartidas por todas las fichas; las fichas las citan como RN-xx en Obse
 | ID | Regla | Fuente |
 |---|---|---|
 | RN-01 | Todo lo determinístico (tiempos, factor de ritmo, progreso, puntajes, calibración, cola de repaso, fechas) lo calcula el Sistema; el Agente solo hace el trabajo no determinístico. | project-map: principio "deterministic work in code" |
-| RN-02 | Cada materia (carpeta) tiene exactamente una conversación con el Agente, reutilizada siempre (`--resume`). Se crea una nueva solo si no existe. | project-map: Folder model |
+| RN-02 | Cada unidad de estudio (carpeta) tiene exactamente una conversación con el Agente, reutilizada siempre (`--resume`). La crea la instancia de inicialización (CU-02); si la inicialización falla o se cancela, esa conversación se descarta. | project-map: Folder model; SPK-02 |
 | RN-03 | Un proceso del Agente por `study:next`, vivo durante todo el paso. Fuera de un paso, las solicitudes van a un proceso general que vive hasta que empieza un paso o se cierra la app. | project-map: Agent process lifecycle |
 | RN-04 | El estado de la sesión se persiste al **final** de cada estado, cuando ya se conoce la transición (escritura atómica: temporal + rename). No se guarda nada dentro de un estado. | project-map: Persistence model |
 | RN-05 | Si la app se cierra en medio de un estado, al volver se repite el estado completo. | project-map: State persistence rule |
@@ -74,6 +74,7 @@ Reglas compartidas por todas las fichas; las fichas las citan como RN-xx en Obse
 | RN-10 | Umbral de aprobación del subtema: el de `config.md`, 80% por defecto, calculado solo con las preguntas del subtema actual. | study-skills: next |
 | RN-11 | Repaso espaciado por concepto a 1 → 3 → 7 días, hasta acertarlo 3 veces seguidas. Un concepto avanza como máximo una vez por día. | study-skills: README, review |
 | RN-12 | Mientras se responde un cuestionario la lectura no es visible y la navegación del Sidebar está bloqueada. | project-map: UI Design; `Sidebar.tsx` |
+| RN-13 | Cada unidad de estudio vive en `~/SmartTutor/<id>/`, con un ID fijo. El material se copia ahí y el nombre visible se guarda en un archivo de metadatos: renombrar nunca cambia la carpeta ni la conversación. Esa carpeta es el directorio de trabajo del Agente. | project-map: Study unit storage |
 
 ## Relaciones
 
@@ -118,7 +119,7 @@ Reglas compartidas por todas las fichas; las fichas las citan como RN-xx en Obse
 Tomadas de "Unknowns" y "Open" en `.vibe-wise/project-map.md`. Las fichas las marcan con **[ABIERTO]**:
 
 1. Punto de entrada en la UI para iniciar `study:next` (se quitó el botón "Siguiente paso" de la TopBar) — CU-04.
-2. Qué proceso del agente ejecuta `init` — CU-02.
+2. ~~Qué proceso del agente ejecuta `init`~~ — resuelto el 2026-12-08 (SPK-02): instancia propia que crea la conversación de la unidad de estudio. Ver CU-02.
 3. Señal de "lectura lista" (eventos de herramientas en stdout vs. file watcher) — CU-06.
 4. Formato JSON de preguntas/respuestas entre agente y backend — CU-11.
 5. Mecanismo concreto de guard rails — CU-14 y todos los que usan al agente.
@@ -127,8 +128,11 @@ Tomadas de "Unknowns" y "Open" en `.vibe-wise/project-map.md`. Las fichas las ma
 8. Si el quiz que se repite después de "releer" vuelve a tener revancha — CU-07.
 9. Cómo se distingue un pedido de pista de una consulta de teoría durante el quiz — CU-15.
 10. Alcance de la búsqueda del Sidebar (solo títulos o también contenido) — CU-16.
+11. ~~Cómo se instala o empaqueta study-skills~~ — resuelto el 2026-12-08 (SPK-11): fork `smart-tutor-skills` empaquetado con la app y cargado con `--plugin-dir`. Ver CU-03.
+12. Si "Rehacer planificación" regenera el plan entero o agrega el material nuevo sin tocar estados ni resultados — CU-02.
+13. Si se puede importar una carpeta que ya tiene `study/` de study-skills — CU-01.
 
-Los nombres de controles que todavía no existen en el shell de UI ("Agregar materia", "Estudiar", "Pausar", "Practicar", etc.) son propuestas y están señalados en las Observaciones de cada ficha.
+Los nombres de controles que todavía no existen en el shell de UI ("Agregar unidad de estudio", "Estudiar", "Pausar", "Practicar", etc.) son propuestas y están señalados en las Observaciones de cada ficha.
 
 ## Casos fuera de alcance (v1)
 
@@ -139,5 +143,5 @@ Ver `diagrama-casos-de-uso-futuro`. Sin ficha completa hasta que entren al alcan
 | CU-F1 | Importar material desde el campus | ROADMAP: campus MCP (contenidos y descarga) |
 | CU-F2 | Consultar fechas de parciales en el campus | ROADMAP: campus MCP (fechas de parciales) |
 | CU-F3 | Elegir agente o modelo | ROADMAP: Codex, modelos locales, MCP de la app |
-| CU-F4 | Sincronizar materias en la nube | ROADMAP largo plazo: 10 GB por cuenta |
+| CU-F4 | Sincronizar unidades de estudio en la nube | ROADMAP largo plazo: 10 GB por cuenta |
 | CU-F5 | Gestionar suscripción al modelo hospedado | ROADMAP largo plazo: 5 a 10 USD/mes |

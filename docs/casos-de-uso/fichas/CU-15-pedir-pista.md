@@ -8,7 +8,7 @@
 <tr><th align="left">Prioridad</th><td colspan="2">Media</td></tr>
 <tr><th align="left">Complejidad</th><td colspan="2">Baja</td></tr>
 <tr><th align="left">Actor principal</th><td colspan="2">Estudiante</td></tr>
-<tr><th align="left">Actores secundarios</th><td colspan="2">Agente IA (Claude Code + study-skills)</td></tr>
+<tr><th align="left">Actores secundarios</th><td colspan="2">Agente IA (Claude Code + smart-tutor-skills)</td></tr>
 <tr><th align="left">Precondiciones</th><td colspan="2">Hay una pregunta en pantalla en un cuestionario que no es el examen final.</td></tr>
 <tr><th align="left" rowspan="2">Postcondiciones</th><td colspan="2"><b>Éxito:</b> El Estudiante recibe una pista que no revela la respuesta y la pregunta queda con confianza máxima 1.</td></tr>
 <tr><td colspan="2"><b>Fracaso:</b> No se entrega la pista; la pregunta conserva la confianza que elija el Estudiante.</td></tr>

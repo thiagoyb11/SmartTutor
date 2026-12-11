@@ -8,12 +8,12 @@
 <tr><th align="left">Prioridad</th><td colspan="2">Alta</td></tr>
 <tr><th align="left">Complejidad</th><td colspan="2">Media</td></tr>
 <tr><th align="left">Actor principal</th><td colspan="2">Estudiante</td></tr>
-<tr><th align="left">Actores secundarios</th><td colspan="2">Agente IA (Claude Code + study-skills)</td></tr>
-<tr><th align="left">Precondiciones</th><td colspan="2">- Hay una sesión de estudio iniciada en la materia.<br>- Hay al menos un concepto con fecha de repaso vencida.</td></tr>
+<tr><th align="left">Actores secundarios</th><td colspan="2">Agente IA (Claude Code + smart-tutor-skills)</td></tr>
+<tr><th align="left">Precondiciones</th><td colspan="2">- Hay una sesión de estudio iniciada en la unidad de estudio.<br>- Hay al menos un concepto con fecha de repaso vencida.</td></tr>
 <tr><th align="left" rowspan="2">Postcondiciones</th><td colspan="2"><b>Éxito:</b> Cada concepto repasado tiene actualizadas su racha y su próxima fecha; el log tiene la fila del repaso.</td></tr>
 <tr><td colspan="2"><b>Fracaso:</b> La cola de repaso no cambia para los conceptos que no se respondieron.</td></tr>
 <tr><th align="left" colspan="2">Flujo Principal</th><th align="left">Flujo Alternativo</th></tr>
-<tr><td colspan="2" valign="top">1- El caso de uso comienza cuando, al iniciar una sesión de estudio, la materia tiene conceptos con repaso vencido.</td><td valign="top"></td></tr>
+<tr><td colspan="2" valign="top">1- El caso de uso comienza cuando, al iniciar una sesión de estudio, la unidad de estudio tiene conceptos con repaso vencido.</td><td valign="top"></td></tr>
 <tr><td colspan="2" valign="top">2- El Sistema obtiene los conceptos vencidos ordenados por prioridad (primero los de falsa seguridad), hasta 10.</td><td valign="top">2- Hay más de 10 conceptos vencidos.<br>2.1- El Sistema muestra “Quedan &lt;n&gt; repasos para la próxima”.<br>2.2- Sigue en el paso 3.</td></tr>
 <tr><td colspan="2" valign="top">3- Para cada concepto obtenido en el paso anterior, el Agente genera una pregunta nueva, distinta de la que se falló. Si el concepto tiene falsa seguridad, la pregunta obliga a distinguirlo de lo que se confundía.</td><td valign="top"></td></tr>
 <tr><td colspan="2" valign="top">4- include(Responder cuestionario), en modo repaso, con confianza y feedback inmediato.</td><td valign="top"></td></tr>

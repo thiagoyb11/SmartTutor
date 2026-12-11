@@ -8,7 +8,7 @@
 <tr><th align="left">Prioridad</th><td colspan="2">Alta</td></tr>
 <tr><th align="left">Complejidad</th><td colspan="2">Media</td></tr>
 <tr><th align="left">Actor principal</th><td colspan="2">Estudiante</td></tr>
-<tr><th align="left">Actores secundarios</th><td colspan="2">Agente IA (Claude Code + study-skills)</td></tr>
+<tr><th align="left">Actores secundarios</th><td colspan="2">Agente IA (Claude Code + smart-tutor-skills)</td></tr>
 <tr><th align="left">Precondiciones</th><td colspan="2">- El quiz del subtema en curso terminó por debajo del umbral.<br>- Ese quiz todavía no tuvo revancha.</td></tr>
 <tr><th align="left" rowspan="2">Postcondiciones</th><td colspan="2"><b>Éxito:</b> Queda registrado el resultado de la revancha y el subtema queda aprobado [x], aprobado con deuda [!] o marcado para releer.</td></tr>
 <tr><td colspan="2"><b>Fracaso:</b> No se registra resultado de revancha; el subtema queda en el estado previo a la revancha.</td></tr>

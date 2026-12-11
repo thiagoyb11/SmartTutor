@@ -8,7 +8,7 @@
 <tr><th align="left">Prioridad</th><td colspan="2">Alta</td></tr>
 <tr><th align="left">Complejidad</th><td colspan="2">Alta</td></tr>
 <tr><th align="left">Actor principal</th><td colspan="2">— (caso de uso incluido; lo activan solo los casos de uso que lo incluyen)</td></tr>
-<tr><th align="left">Actores secundarios</th><td colspan="2">Agente IA (Claude Code + study-skills)</td></tr>
+<tr><th align="left">Actores secundarios</th><td colspan="2">Agente IA (Claude Code + smart-tutor-skills)</td></tr>
 <tr><th align="left">Precondiciones</th><td colspan="2">- El Agente generó las preguntas, cada una asociada a un concepto y a un subtema.<br>- El modo del cuestionario está definido: con o sin confianza, feedback inmediato o diferido, si registra o no en la cola, y modo quiz o repaso.</td></tr>
 <tr><th align="left" rowspan="2">Postcondiciones</th><td colspan="2"><b>Éxito:</b> Todas las respuestas quedan corregidas y registradas según el modo; el puntaje y la calibración quedan disponibles.</td></tr>
 <tr><td colspan="2"><b>Fracaso:</b> No se registra ninguna respuesta del cuestionario.</td></tr>

@@ -18,12 +18,12 @@ skinparam rectangle {
 }
 
 actor "Estudiante" as EST
-actor "Agente IA\n(Claude Code + study-skills)" as AGT <<sistema externo>>
+actor "Agente IA\n(Claude Code + smart-tutor-skills)" as AGT <<sistema externo>>
 
 rectangle "SmartTutor v1" {
 
-  package "Materias" {
-    usecase "CU-01\nCrear materia" as CU01
+  package "Unidades de estudio" {
+    usecase "CU-01\nCrear unidad de estudio" as CU01
     usecase "CU-02\nInicializar plan de estudio" as CU02
     usecase "CU-16\nConsultar lectura" as CU16
   }
@@ -47,7 +47,7 @@ rectangle "SmartTutor v1" {
   }
 
   package "Seguimiento" {
-    usecase "CU-17\nConsultar resumen de la materia" as CU17
+    usecase "CU-17\nConsultar resumen\nde la unidad de estudio" as CU17
     usecase "CU-18\nConsultar calendario" as CU18
     usecase "CU-19\nRegistrar fecha de examen" as CU19
   }

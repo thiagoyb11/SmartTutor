@@ -8,12 +8,12 @@
 <tr><th align="left">Prioridad</th><td colspan="2">Media</td></tr>
 <tr><th align="left">Complejidad</th><td colspan="2">Media</td></tr>
 <tr><th align="left">Actor principal</th><td colspan="2">Estudiante</td></tr>
-<tr><th align="left">Actores secundarios</th><td colspan="2">Agente IA (Claude Code + study-skills)</td></tr>
-<tr><th align="left">Precondiciones</th><td colspan="2">- La materia tiene plan de estudio.<br>- La cola de repaso tiene al menos un concepto.<br>- El agente está configurado y disponible.</td></tr>
+<tr><th align="left">Actores secundarios</th><td colspan="2">Agente IA (Claude Code + smart-tutor-skills)</td></tr>
+<tr><th align="left">Precondiciones</th><td colspan="2">- La unidad de estudio tiene plan de estudio.<br>- La cola de repaso tiene al menos un concepto.<br>- El agente está configurado y disponible.</td></tr>
 <tr><th align="left" rowspan="2">Postcondiciones</th><td colspan="2"><b>Éxito:</b> La cola de repaso queda actualizada con la primera respuesta de cada concepto y el log tiene la fila del repaso.</td></tr>
 <tr><td colspan="2"><b>Fracaso:</b> La cola de repaso no cambia.</td></tr>
 <tr><th align="left" colspan="2">Flujo Principal</th><th align="left">Flujo Alternativo</th></tr>
-<tr><td colspan="2" valign="top">1- El caso de uso comienza cuando el Estudiante presiona “Repasar ahora” al terminar un examen, o “Repaso dirigido” en el Resumen de la materia.</td><td valign="top"></td></tr>
+<tr><td colspan="2" valign="top">1- El caso de uso comienza cuando el Estudiante presiona “Repasar ahora” al terminar un examen, o “Repaso dirigido” en el Resumen de la unidad de estudio.</td><td valign="top"></td></tr>
 <tr><td colspan="2" valign="top">2- El Sistema muestra el campo:<br>- Alcance: selección de una opción entre “Lo que fallé” y cada tema y subtema del plan (se muestra id y título); obligatorio, por defecto “Lo que fallé”.<br>Debajo se muestra el botón “Empezar”.</td><td valign="top"></td></tr>
 <tr><td colspan="2" valign="top">3- El Estudiante elige el alcance y presiona “Empezar”.</td><td valign="top"></td></tr>
 <tr><td colspan="2" valign="top">4- El Sistema obtiene los conceptos:<br>- con un tema o subtema: los conceptos de la cola de ese alcance, estén vencidos o no;<br>- con “Lo que fallé”: si el último registro del log es un examen, los fallados en ese examen; si no, hasta 10, primero los vencidos y después los de mayor prioridad.</td><td valign="top">4- No hay conceptos en la cola para ese alcance.<br>4.1- El Sistema muestra “No hay nada para repasar acá” y sugiere practicar con un quiz.<br>4.2- Finaliza el CU.</td></tr>

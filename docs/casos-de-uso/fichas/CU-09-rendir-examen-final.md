@@ -8,8 +8,8 @@
 <tr><th align="left">Prioridad</th><td colspan="2">Media</td></tr>
 <tr><th align="left">Complejidad</th><td colspan="2">Alta</td></tr>
 <tr><th align="left">Actor principal</th><td colspan="2">Estudiante</td></tr>
-<tr><th align="left">Actores secundarios</th><td colspan="2">Agente IA (Claude Code + study-skills)</td></tr>
-<tr><th align="left">Precondiciones</th><td colspan="2">- Hay una sesión de estudio iniciada en la materia.<br>- Todos los subtemas del plan están cerrados y el examen final está pendiente.</td></tr>
+<tr><th align="left">Actores secundarios</th><td colspan="2">Agente IA (Claude Code + smart-tutor-skills)</td></tr>
+<tr><th align="left">Precondiciones</th><td colspan="2">- Hay una sesión de estudio iniciada en la unidad de estudio.<br>- Todos los subtemas del plan están cerrados y el examen final está pendiente.</td></tr>
 <tr><th align="left" rowspan="2">Postcondiciones</th><td colspan="2"><b>Éxito:</b> La nota queda registrada en <code>plan.md</code> y <code>log.md</code>, los errores quedan en la cola de repaso y el progreso llega al 100%.</td></tr>
 <tr><td colspan="2"><b>Fracaso:</b> El examen no se registra y sigue pendiente.</td></tr>
 <tr><th align="left" colspan="2">Flujo Principal</th><th align="left">Flujo Alternativo</th></tr>

@@ -20,7 +20,7 @@ rectangle "SmartTutor (versiones futuras)" {
   usecase "CU-F1\nImportar material desde el campus" as F1
   usecase "CU-F2\nConsultar fechas de parciales en el campus" as F2
   usecase "CU-F3\nElegir agente o modelo" as F3
-  usecase "CU-F4\nSincronizar materias en la nube" as F4
+  usecase "CU-F4\nSincronizar unidades\nde estudio en la nube" as F4
   usecase "CU-F5\nGestionar suscripción al modelo hospedado" as F5
   usecase "CU-02\nInicializar plan de estudio" as CU02
   usecase "CU-19\nRegistrar fecha de examen" as CU19

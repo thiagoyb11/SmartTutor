@@ -31,7 +31,7 @@ Design decisions already confirmed:
 - **Study unit:** one per exam, not per whole subject. Each unit is a folder `~/SmartTutor/<id>/` named by a fixed ID. Dropped files are copied into it, and the display name lives in a metadata file, so renaming never touches the folder.
 - **One agent conversation per unit,** reused forever with `--resume`. The agent's working directory is the unit folder.
 - **Agent processes:**
-  - Init runs in its own instance that creates the unit's conversation, behind a loading page with no chat.
+  - Init runs in its own instance that creates the unit's conversation, behind a page with no chat that shows the agent's reasoning trace.
   - Each study step (`study:next`) gets one process for the whole step.
   - Outside a step, a general process is reused.
 - **Skills:** a fork of study-skills, `smart-tutor-skills`, adapted to the app's contract. It's bundled with the app and loaded with `--plugin-dir`, so nothing is installed into the user's Claude Code.
@@ -55,9 +55,8 @@ The backend logic (agent manager, state machine, engine, persistence) is not imp
 - The question/answer JSON format between the agent and the backend (SPK-04).
 - The agent guardrail mechanism (SPK-05).
 - Where to start a study step in the UI (SPK-01).
-- What drives the init progress bar.
-- Regenerating vs. extending the plan when new material is added.
-- Importing an existing study-skills folder.
+- Regenerating vs. extending the plan when new material is added (SPK-12).
+- Importing an existing study-skills folder (SPK-13).
 - Where the unit registry and the calendar are stored.
 
 The full list, with timeboxes, is in the [backlog](docs/backlog.md#spikes-de-decisiones-abiertas).

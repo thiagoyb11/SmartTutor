@@ -8,8 +8,8 @@
 <tr><th align="left">Prioridad</th><td colspan="2">Media</td></tr>
 <tr><th align="left">Complejidad</th><td colspan="2">Media</td></tr>
 <tr><th align="left">Actor principal</th><td colspan="2">Estudiante</td></tr>
-<tr><th align="left">Actores secundarios</th><td colspan="2">Agente IA (Claude Code + study-skills)</td></tr>
-<tr><th align="left">Precondiciones</th><td colspan="2">- Hay una sesión de estudio iniciada en la materia.<br>- Todos los subtemas de un tema están aprobados (con o sin deuda) y el tema no tiene quiz intermedio.</td></tr>
+<tr><th align="left">Actores secundarios</th><td colspan="2">Agente IA (Claude Code + smart-tutor-skills)</td></tr>
+<tr><th align="left">Precondiciones</th><td colspan="2">- Hay una sesión de estudio iniciada en la unidad de estudio.<br>- Todos los subtemas de un tema están aprobados (con o sin deuda) y el tema no tiene quiz intermedio.</td></tr>
 <tr><th align="left" rowspan="2">Postcondiciones</th><td colspan="2"><b>Éxito:</b> El resultado queda registrado en <code>plan.md</code>, el tema queda marcado como completo, se agrega la fila al log y se recalcula el progreso.</td></tr>
 <tr><td colspan="2"><b>Fracaso:</b> El tema sigue sin quiz intermedio.</td></tr>
 <tr><th align="left" colspan="2">Flujo Principal</th><th align="left">Flujo Alternativo</th></tr>

@@ -9,14 +9,14 @@ Los ítems marcados se cubrieron con una **propuesta de la IA para revisar**: el
 ## Actores
 
 - **Estudiante** — principal
-- **Agente (Claude Code + study-skills)** — secundario, *sistema externo*. Decidido en el modelo: es un actor, no parte del sistema, porque es un proceso aparte (`claude -p`) con el que el backend se comunica por stdin/stdout. La máquina de estados y el motor de estudio sí quedan dentro del sistema.
+- **Agente (Claude Code + smart-tutor-skills)** — secundario, *sistema externo*. Decidido en el modelo: es un actor, no parte del sistema, porque es un proceso aparte (`claude -p`) con el que el backend se comunica por stdin/stdout. La máquina de estados y el motor de estudio sí quedan dentro del sistema.
 - **Campus UTN (MCP)** — futuro (diagrama futuro)
 
 ## v1 — Unidades de estudio
 
-- [x] 1. Crear unidad de estudio (materia/parcial) → CU-01 Crear materia
+- [x] 1. Crear unidad de estudio (lo que se prepara para un examen) → CU-01 Crear unidad de estudio
 - [x] 2. Inicializar plan de estudio (cargar material, dividir en temas/subtemas) → CU-02 Inicializar plan de estudio
-- [x] 3. Navegar materias y lecturas (sidebar, búsqueda) → CU-16 Consultar lectura
+- [x] 3. Navegar unidades de estudio y lecturas (sidebar, búsqueda) → CU-16 Consultar lectura
 - [x] 4. Registrar fecha de examen → CU-19 Registrar fecha de examen (extiende CU-18)
 
 ## v1 — Ciclo de estudio
@@ -44,7 +44,7 @@ Los ítems marcados se cubrieron con una **propuesta de la IA para revisar**: el
 
 ## v1 — Seguimiento
 
-- [x] 22. Consultar resumen de la materia (stat cards, gráfico de tiempo) → CU-17 Consultar resumen de la materia
+- [x] 22. Consultar resumen de la unidad de estudio (stat cards, gráfico de tiempo) → CU-17 Consultar resumen de la unidad de estudio
 - [x] 23. Ver progreso y tiempo restante → CU-17 (tarjetas y TopBar)
 - [x] 24. Ver repasos de hoy → CU-17 (TopBar e ítem "Hoy")
 - [x] 25. Consultar calendario → CU-18 Consultar calendario
@@ -71,4 +71,4 @@ Están en el diagrama futuro (`casos-de-uso/diagrama-casos-de-uso-futuro`), pero
 
 - [x] ¿Casos 8–14 separados o como un solo "Estudiar subtema" con `<<include>>` / `<<extend>>`? → Propuesta aplicada: un solo CU-06 "Estudiar subtema" (8–10 son pasos de su flujo), CU-11 "Responder cuestionario" como `<<include>>` y CU-07 "Rendir revancha" (12–14) como `<<extend>>` de CU-06.
 - [ ] Punto de entrada en la UI para el caso 5 (se quitó el botón "Siguiente paso") → sigue abierto; en las fichas figura "Estudiar" como nombre propuesto. Spike SPK-01 ([SMARTT-23](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-23)).
-- [ ] ¿Agregar casos no documentados? (renombrar/eliminar materia, configuración, etc.) → Se agregó "Configurar agente" (CU-03). Renombrar y eliminar materia siguen sin modelar.
+- [ ] ¿Agregar casos no documentados? (renombrar/eliminar unidad de estudio, configuración, etc.) → Se agregó "Configurar agente" (CU-03). Renombrar y eliminar unidad de estudio siguen sin modelar.

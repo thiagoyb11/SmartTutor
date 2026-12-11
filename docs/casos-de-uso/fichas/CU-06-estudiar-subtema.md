@@ -8,8 +8,8 @@
 <tr><th align="left">Prioridad</th><td colspan="2">Alta</td></tr>
 <tr><th align="left">Complejidad</th><td colspan="2">Alta</td></tr>
 <tr><th align="left">Actor principal</th><td colspan="2">Estudiante</td></tr>
-<tr><th align="left">Actores secundarios</th><td colspan="2">Agente IA (Claude Code + study-skills)</td></tr>
-<tr><th align="left">Precondiciones</th><td colspan="2">- Hay una sesión de estudio iniciada en la materia.<br>- El subtema es el siguiente pendiente del plan o el estado guardado en curso.</td></tr>
+<tr><th align="left">Actores secundarios</th><td colspan="2">Agente IA (Claude Code + smart-tutor-skills)</td></tr>
+<tr><th align="left">Precondiciones</th><td colspan="2">- Hay una sesión de estudio iniciada en la unidad de estudio.<br>- El subtema es el siguiente pendiente del plan o el estado guardado en curso.</td></tr>
 <tr><th align="left" rowspan="2">Postcondiciones</th><td colspan="2"><b>Éxito:</b> El subtema queda aprobado [x] o aprobado con deuda [!]; su lectura queda guardada; la cola de repaso tiene las respuestas del quiz; el tiempo medido, el factor de ritmo y el progreso quedan actualizados.</td></tr>
 <tr><td colspan="2"><b>Fracaso:</b> El subtema queda en curso [~] y puede retomarse desde el último estado completado.</td></tr>
 <tr><th align="left" colspan="2">Flujo Principal</th><th align="left">Flujo Alternativo</th></tr>
