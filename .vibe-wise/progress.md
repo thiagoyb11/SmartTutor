@@ -5,7 +5,7 @@ Decision: class diagram (single view, PNG) — learner request 2026-12-06. Stage
 Done 2026-12-05/06 (AI proposals delivered on request): CU diagram + 19 fichas, backlog + Jira, architecture diagram (docs/arquitectura/, drawn from confirmed 2026-12-04 design; open items shown, not decided).
 Parked: agent↔backend contract (awaiting reasoning on instruction location + quiz request/response); to resume after CU cards.
 
-Sprint 1 walkthrough started 2026-12-08: SPK-02, study unit storage and SPK-11 confirmed (affect HU-02/03/04/05; docs CU-01/CU-03, backlog, Jira not yet updated; SMARTT-7/8 still To Do). Next: TEC-02 / TEC-05 (no deps), TEC-01. Class diagram checkpoint above still pending (asked 2026-12-08 whether to resume or park; no answer yet).
+Sprint 1 walkthrough started 2026-12-08: SPK-02, study unit storage and SPK-11 confirmed (affect HU-02/03/04/05; docs CU-01/CU-03, backlog, Jira descriptions not yet updated; SMARTT-7/8 Done, commit 1940837). AGENTS.md rules (Jira close → commit+push to develop; Conventional Commits; README in English; work on develop, main reserved for first working version) committed 2026-12-10. README (English) + updated architecture diagram (ID folders, smart-tutor-skills/--plugin-dir, SPK-02 resolved) committed 2026-12-10. Next: TEC-02 / TEC-05 (no deps), TEC-01. Class diagram checkpoint above: deferred by learner 2026-12-10 — to be drawn after backend code exists, as a map for the learner's own understanding (not for a professor).
 
 ## Architecture: overall shape
 - Confirmed (Design checkpoint, 2026-12-08): SPK-02 init process (see project-map.md). Introduced: instances differ by lifetime and conversation, not by program (AI explained after learner asked what "qué proceso" meant).

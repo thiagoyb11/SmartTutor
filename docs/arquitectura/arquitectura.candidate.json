@@ -1,0 +1,413 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "SmartTutor v1 — Arquitectura y comunicación",
+    "locale": "es",
+    "output": "docs/arquitectura/arquitectura.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/thiagoyb11/SmartTutor.git",
+      "provider": "github",
+      "revision": "1940837bfc70d59333bc88023cbeb0b842250581"
+    }
+  },
+  "components": [
+    {
+      "id": "estudiante",
+      "type": "external",
+      "icon": "person",
+      "label": "Estudiante",
+      "sublabel": "usuario de la app",
+      "pos": [
+        40,
+        220
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "ui",
+      "type": "frontend",
+      "label": "Interfaz web",
+      "sublabel": "React + TS · WebView",
+      "tag": "src/api → invoke",
+      "pos": [
+        220,
+        216
+      ],
+      "size": [
+        160,
+        68
+      ],
+      "sources": [
+        {
+          "path": "src/api/index.ts",
+          "line": 1,
+          "end_line": 4,
+          "label": "única puerta hacia el backend"
+        },
+        {
+          "path": ".vibe-wise/project-map.md",
+          "line": 21,
+          "label": "actualiza en vivo, renderiza lecturas"
+        },
+        {
+          "path": ".vibe-wise/project-map.md",
+          "line": 36,
+          "label": "stack del frontend"
+        }
+      ]
+    },
+    {
+      "id": "maquina",
+      "type": "backend",
+      "label": "Máquina de estados",
+      "sublabel": "orquesta el ciclo de estudio",
+      "tag": "Rust",
+      "pos": [
+        520,
+        216
+      ],
+      "size": [
+        200,
+        68
+      ],
+      "sources": [
+        {
+          "path": ".vibe-wise/project-map.md",
+          "line": 24,
+          "label": "la app conduce el flujo"
+        },
+        {
+          "path": ".vibe-wise/project-map.md",
+          "line": 42,
+          "label": "modelo de persistencia"
+        }
+      ]
+    },
+    {
+      "id": "gestor",
+      "type": "backend",
+      "label": "Gestor del agente",
+      "sublabel": "procesos claude -p",
+      "tag": "Rust",
+      "pos": [
+        860,
+        216
+      ],
+      "size": [
+        180,
+        68
+      ],
+      "sources": [
+        {
+          "path": ".vibe-wise/project-map.md",
+          "line": 23,
+          "label": "el backend habla con Claude Code"
+        },
+        {
+          "path": ".vibe-wise/project-map.md",
+          "line": 31,
+          "label": "ciclo de vida del proceso"
+        },
+        {
+          "path": ".vibe-wise/project-map.md",
+          "line": 38,
+          "label": "pipes stdin/stdout"
+        }
+      ]
+    },
+    {
+      "id": "claude",
+      "type": "external",
+      "label": "Claude Code CLI",
+      "sublabel": "+ smart-tutor-skills",
+      "tag": "--plugin-dir · --resume por unidad",
+      "pos": [
+        1250,
+        216
+      ],
+      "size": [
+        180,
+        68
+      ],
+      "sources": [
+        {
+          "path": ".vibe-wise/project-map.md",
+          "line": 25,
+          "label": "todo el trabajo no determinista"
+        },
+        {
+          "path": ".vibe-wise/project-map.md",
+          "line": 27,
+          "label": "fork smart-tutor-skills con --plugin-dir"
+        },
+        {
+          "path": ".vibe-wise/project-map.md",
+          "line": 31,
+          "label": "init en instancia propia"
+        }
+      ]
+    },
+    {
+      "id": "anthropic",
+      "type": "cloud",
+      "label": "API de Anthropic",
+      "sublabel": "modelo de Claude",
+      "pos": [
+        1250,
+        40
+      ],
+      "size": [
+        180,
+        60
+      ],
+      "sources": [
+        {
+          "path": ".vibe-wise/project-map.md",
+          "line": 8,
+          "label": "login propio del usuario"
+        }
+      ]
+    },
+    {
+      "id": "transiciones",
+      "type": "database",
+      "label": "Transiciones",
+      "sublabel": "JSON estático de la app",
+      "pos": [
+        400,
+        420
+      ],
+      "size": [
+        160,
+        60
+      ],
+      "sources": [
+        {
+          "path": ".vibe-wise/project-map.md",
+          "line": 42,
+          "label": "igual para todas las sesiones"
+        }
+      ]
+    },
+    {
+      "id": "motor",
+      "type": "backend",
+      "label": "Motor de estudio",
+      "sublabel": "port de study.py",
+      "tag": "Rust",
+      "pos": [
+        680,
+        416
+      ],
+      "size": [
+        160,
+        68
+      ],
+      "sources": [
+        {
+          "path": ".vibe-wise/project-map.md",
+          "line": 26,
+          "label": "study.py portado a Rust"
+        },
+        {
+          "path": ".vibe-wise/project-map.md",
+          "line": 29,
+          "label": "responsabilidades deterministas"
+        }
+      ]
+    },
+    {
+      "id": "estado",
+      "type": "database",
+      "label": "Estado de la sesión",
+      "sublabel": "JSON · escritura atómica",
+      "pos": [
+        360,
+        640
+      ],
+      "size": [
+        300,
+        60
+      ],
+      "sources": [
+        {
+          "path": ".vibe-wise/project-map.md",
+          "line": 42,
+          "label": "se escribe al cerrar cada estado"
+        },
+        {
+          "path": ".vibe-wise/project-map.md",
+          "line": 28,
+          "label": "prioridad sobre study/"
+        },
+        {
+          "path": ".vibe-wise/project-map.md",
+          "line": 33,
+          "label": "carpeta con ID por unidad"
+        }
+      ]
+    },
+    {
+      "id": "study",
+      "type": "database",
+      "label": "study/ (Markdown)",
+      "sublabel": "plan · lecturas · reviews · log",
+      "pos": [
+        1240,
+        640
+      ],
+      "size": [
+        200,
+        60
+      ],
+      "sources": [
+        {
+          "path": ".vibe-wise/project-map.md",
+          "line": 54,
+          "label": "archivos de study-skills"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "App de escritorio · Tauri 2",
+      "wraps": [
+        "ui",
+        "maquina",
+        "gestor",
+        "transiciones",
+        "motor"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Carpeta de la unidad de estudio (~/SmartTutor/<id>)",
+      "wraps": [
+        "estado",
+        "study"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "usa",
+      "from": "estudiante",
+      "to": "ui",
+      "label": "usa",
+      "variant": "emphasis"
+    },
+    {
+      "id": "invoke",
+      "from": "ui",
+      "to": "maquina",
+      "label": "invoke (comandos)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "eventos",
+      "from": "maquina",
+      "to": "ui",
+      "label": "events · Channel"
+    },
+    {
+      "id": "chat",
+      "from": "ui",
+      "to": "gestor",
+      "label": "mensaje al tutor",
+      "fromSide": "top",
+      "toSide": "top"
+    },
+    {
+      "id": "pide",
+      "from": "maquina",
+      "to": "gestor",
+      "label": "pide contenido",
+      "variant": "emphasis"
+    },
+    {
+      "id": "pipes",
+      "from": "gestor",
+      "to": "claude",
+      "label": "stdin/stdout · stream-json",
+      "variant": "emphasis"
+    },
+    {
+      "id": "llm",
+      "from": "claude",
+      "to": "anthropic",
+      "label": "HTTPS · login del usuario",
+      "variant": "security"
+    },
+    {
+      "id": "lee-trans",
+      "from": "maquina",
+      "to": "transiciones",
+      "label": "lee"
+    },
+    {
+      "id": "calculos",
+      "from": "maquina",
+      "to": "motor",
+      "label": "cálculos"
+    },
+    {
+      "id": "escribe-estado",
+      "from": "maquina",
+      "to": "estado",
+      "label": "escribe estado"
+    },
+    {
+      "id": "motor-study",
+      "from": "motor",
+      "to": "study",
+      "label": "lee/escribe plan · reviews · log",
+      "labelSegment": 0
+    },
+    {
+      "id": "agente-study",
+      "from": "claude",
+      "to": "study",
+      "label": "escribe lecturas y plan"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Comunicación (confirmado 2026-12-04 y 2026-12-08)",
+      "items": [
+        "Interfaz ↔ backend: IPC de Tauri — commands (invoke), events y Channel para streaming",
+        "Backend ↔ agente: pipes stdin/stdout con stream-json; sin HTTP",
+        "Un proceso claude -p por paso de estudio, reanudado con --resume en la conversación de la unidad",
+        "Chat durante un paso → proceso de ese paso; fuera de un paso → proceso general",
+        "Init: instancia propia que crea la conversación de la unidad; página de carga sin chat (SPK-02)"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Reparto de responsabilidades",
+      "items": [
+        "Agente: trabajo no determinista (plan, lecturas, preguntas, corrección, tutor)",
+        "Motor Rust: puntaje, repasos, progreso, tiempo y log; el agente no llama a study.py",
+        "El estado JSON tiene prioridad sobre study/ si hay conflicto",
+        "Skills: fork smart-tutor-skills empaquetado con la app y cargado con --plugin-dir (SPK-11)",
+        "Material copiado a ~/SmartTutor/<id>; el nombre visible va en metadatos"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Abierto",
+      "items": [
+        "Cómo se avisa que una lectura está lista (SPK-03)",
+        "Formato JSON de preguntas agente ↔ backend (SPK-04)",
+        "Mecanismo de guard rails del agente (SPK-05)"
+      ]
+    }
+  ]
+}
