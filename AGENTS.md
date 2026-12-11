@@ -39,6 +39,8 @@ Si un cambio afecta casos de uso o backlog, hay que mantenerlos coherentes entre
 
 ## Convenciones
 
-- Idioma de la documentación: español rioplatense.
+- Idioma de la documentación: español rioplatense. Excepción: `README.md` va en inglés.
+- Ramas: se trabaja en `develop`; `main` queda reservada para la primera versión funcional.
 - Verificación: `npm run build`.
-- No commitear ni pushear sin pedido explícito.
+- No commitear ni pushear sin pedido explícito, salvo en este caso: cuando una decisión cierra una tarea de Jira (proyecto SMARTT), el agente la pasa a Done y hace commit y push a GitHub (`thiagoyb11/SmartTutor`, rama `develop`) de los cambios que registran esa decisión. El mensaje del commit cita la clave de Jira (por ejemplo, `SMARTT-7`).
+- Mensajes de commit con formato [Conventional Commits](https://www.conventionalcommits.org/): `<tipo>(<scope opcional>): <descripción>`, con tipos como `feat`, `fix`, `docs`, `chore`, `refactor`, `test`. La descripción va en español; la clave de Jira, si hay, va en el pie (`Refs: SMARTT-7`).
