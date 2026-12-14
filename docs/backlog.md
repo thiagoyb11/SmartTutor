@@ -23,14 +23,14 @@ Es una **propuesta para revisar**: el orden, las estimaciones y la división de 
 
 | Épica | Nombre | Casos de uso | Historias | Puntos |
 |---|---|---|---|---|
-| EP-00 | Plataforma y motor de estudio | — (habilitadores) | TEC-01 a TEC-08 | 50 |
+| EP-00 | Plataforma y motor de estudio | — (habilitadores) | TEC-01 a TEC-09 | 52 |
 | EP-01 | Configuración | CU-03 | HU-01 a HU-02 | 4 |
 | EP-02 | Unidades de estudio | CU-01, CU-02, CU-16 | HU-03 a HU-09 | 23 |
 | EP-03 | Estudio | CU-04 a CU-13 | HU-10 a HU-31 | 75 |
 | EP-04 | Tutor | CU-14, CU-15 | HU-32 a HU-34 | 10 |
 | EP-05 | Seguimiento | CU-17, CU-18, CU-19 | HU-35 a HU-40 | 15 |
 | — | Spikes de decisiones abiertas | — | SPK-01 a SPK-13 | timebox |
-| **Total** | | **19 CU** | **8 TEC + 40 HU** | **177** |
+| **Total** | | **19 CU** | **9 TEC + 40 HU** | **179** |
 
 ## Orden sugerido de entrega
 
@@ -162,6 +162,14 @@ Modela el ciclo `next` de la máquina de estados v2 de `project-map.md`.
 - [ ] El agente solo puede actuar dentro de la carpeta de la unidad de estudio y con las herramientas que la app habilita (RN-07).
 - [ ] Una consulta fuera del alcance recibe un rechazo (CU-14 p.4).
 
+### TEC-09 Transiciones y animaciones de la interfaz
+**Prioridad:** Baja · **Estimación:** 2 · **Depende de:** —
+
+Pedido del Estudiante (2026-12-14): animaciones simples en toda la app, que no sean invasivas pero hagan más suaves las transiciones.
+
+- [ ] Los cambios de vista, la apertura y el cierre de modales, los grupos del Sidebar y los estados hover y activo tienen transiciones cortas y sutiles.
+- [ ] Con "Reducir movimiento" activado en el sistema, las animaciones se desactivan.
+
 ---
 
 ## EP-01 Configuración
@@ -207,7 +215,7 @@ Como Estudiante, quiero agregar una unidad de estudio cargando mi material, para
 - [x] Hace falta al menos un archivo y solo se aceptan tipos de estudio (`.pdf`, `.pptx`, `.key`, `.docx`, `.md`, `.tex`, `.txt`, `.ipynb` o código); los rechazados se listan con "Quitar y continuar" y "Volver" (CU-01 p.4 alt.).
 - [x] "Cargar material" crea `~/SmartTutor/<id>/` con un ID fijo, copia los archivos tal como se soltaron y guarda nombre, tipo y fecha en el archivo de metadatos (CU-01 p.5, RN-13).
 - [x] Si la copia falla, se borra la carpeta creada y se muestra "No se pudo copiar el material" (CU-01 p.5 alt.).
-- [ ] Al terminar la copia arranca la inicialización del plan (CU-01 p.6). Queda para HU-06, que lanza el agente; hoy se abre el Resumen de la unidad con "Inicializar plan".
+- [x] Al terminar la copia arranca la inicialización del plan (CU-01 p.6). Se implementó con HU-06.
 
 > **Notas de implementación (2026-12-14, junto con HU-04 y HU-05):**
 > - "Agregar unidad de estudio" es un "+" al lado del título de la sección en el Sidebar y abre un modal centrado. Sin agente conectado, el "+" muestra el modal "Conectá un proveedor".
@@ -236,13 +244,22 @@ Como Estudiante, quiero agregar una unidad de estudio cargando mi material, para
 
 Como Estudiante, quiero que el agente arme un plan de temas y subtemas con mi material, para no tener que organizarlo a mano.
 
-- [ ] La inicialización corre en una instancia propia del agente, que crea la conversación de la unidad de estudio (CU-02 p.2).
-- [ ] Durante la inicialización se ve una página propia, sin panel Tutor, con la traza de razonamiento del agente; si no llega razonamiento, se muestra "El agente está trabajando…" (CU-02 p.3).
-- [ ] El Estudiante responde, como un cuestionario de la app y en una sola tanda, lo que el agente no pudo inferir: fecha del examen (solo si no se cargó al crear la unidad de estudio), formato, temas que entran y fuente principal si hay varias (CU-02 p.6).
-- [ ] Se generan `study/config.md` y `study/plan.md`, con subtemas de 10 a 15 min y fuente, tiempo y 3 a 5 puntos clave cada uno (CU-02 p.8–9).
-- [ ] Si el plan es inválido, se descarta la conversación y se muestra "No se pudo generar el plan" con "Reintentar" (CU-02 p.10 alt.).
-- [ ] "Cancelar" termina la instancia sin escribir el plan y descarta la conversación creada.
-- [ ] Al terminar se abre el Resumen con el plan y la fecha aparece en el calendario.
+- [x] La inicialización corre en una instancia propia del agente, que crea la conversación de la unidad de estudio (CU-02 p.2).
+- [x] Durante la inicialización se ve una página propia, sin panel Tutor, con la traza de razonamiento del agente; si no llega razonamiento, se muestra "El agente está trabajando…" (CU-02 p.3).
+- [x] El Estudiante responde, como un cuestionario de la app y en una sola tanda, lo que el agente no pudo inferir: fecha del examen (solo si no se cargó al crear la unidad de estudio), formato, temas que entran y fuente principal si hay varias (CU-02 p.6).
+- [x] Se generan `study/config.md` y `study/plan.md`, con subtemas de 10 a 15 min y fuente, tiempo y 3 a 5 puntos clave cada uno (CU-02 p.8–9).
+- [x] Si el plan es inválido, se descarta la conversación y se muestra "No se pudo generar el plan" con "Reintentar" (CU-02 p.10 alt.).
+- [x] "Cancelar" termina la instancia sin escribir el plan y descarta la conversación creada.
+- [x] Al terminar se abre el Resumen con el plan y la fecha aparece en el calendario.
+
+> **Notas de implementación (2026-12-14):**
+> - Las skills viven en `src-tauri/resources/smart-tutor-skills/` (fork de study-skills, empaquetado como recurso). La skill `init` no usa Obsidian, no corre `study.py` ni AskUserQuestion, y trae los formatos de `study/` adentro, porque en modo `-p` el agente no puede leer fuera de la carpeta de la unidad.
+> - El agente pide datos terminando su respuesta con un bloque ` ```smarttutor-preguntas ` en JSON (fecha, opciones con "Otra" o texto). La app las muestra una por pantalla y le manda las respuestas como el siguiente mensaje.
+> - El agente se lanza con `--permission-mode acceptEdits`: acepta sin preguntar solo las ediciones dentro de la carpeta de la unidad.
+> - La validación exige al menos un tema, y en cada subtema `(~N min)`, `Fuente:` y de 3 a 5 puntos clave. El tiempo total usa la estimación inicial de study-skills (lectura + 8 min por subtema, 10 por quiz intermedio y 30 de examen); TEC-04 la ajusta con el ritmo real.
+> - Si no se cargó la fecha al crear la unidad, se toma la de `config.md`. El Calendario muestra las fechas de examen de las unidades, con navegación por meses.
+> - La conversación se descarta no guardando su ID. Un `study/` que quedó de una inicialización interrumpida se borra al volver a empezar.
+> - El Sidebar se bloquea mientras se arma el plan.
 
 ### HU-07 Rehacer la planificación con material nuevo
 **CU:** CU-02 · **Prioridad:** Media · **Estimación:** 3 · **Depende de:** HU-06, SPK-12, SPK-13

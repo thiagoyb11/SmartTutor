@@ -1,7 +1,7 @@
 import type { Unidad } from "../../api";
 
 /** Resumen de una unidad de estudio que todavía no tiene plan (HU-05). */
-export function ResumenSinPlan({ unidad }: { unidad: Unidad }) {
+export function ResumenSinPlan({ unidad, onInicializar }: { unidad: Unidad; onInicializar: () => void }) {
   return (
     <div className="mx-auto flex max-w-[620px] flex-col gap-5">
       <div>
@@ -15,9 +15,8 @@ export function ResumenSinPlan({ unidad }: { unidad: Unidad }) {
         <p className="text-[13.5px] text-ink-muted">
           El agente lee tu material, lo divide en temas y subtemas y arma el plan.
         </p>
-        {/* La inicialización la lanza HU-06. */}
-        <button disabled title="Disponible próximamente"
-          className="h-9 rounded-[8px] bg-[#2563EB] px-4 text-[14px] font-semibold text-white disabled:opacity-50">
+        <button onClick={onInicializar}
+          className="h-9 rounded-[8px] bg-[#2563EB] px-4 text-[14px] font-semibold text-white hover:bg-[#1D4ED8]">
           Inicializar plan
         </button>
       </div>

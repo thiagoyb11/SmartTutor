@@ -1,0 +1,11 @@
+{
+  "name": "smart-tutor-skills",
+  "version": "0.1.0",
+  "description": "Skills de SmartTutor: fork de study-skills adaptado a la app. El agente hace el trabajo no determinístico y devuelve su salida en el formato que la app espera; la app lleva el ciclo de estudio.",
+  "author": {
+    "name": "thiagoyb11",
+    "url": "https://github.com/thiagoyb11"
+  },
+  "repository": "https://github.com/thiagoyb11/SmartTutor",
+  "license": "MIT"
+}

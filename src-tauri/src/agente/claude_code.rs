@@ -180,6 +180,10 @@ fn argumentos(config: &ConfigLanzamiento) -> Vec<String> {
         // Sin este ajuste el razonamiento llega vacío; con él llega un resumen.
         "--settings",
         r#"{"showThinkingSummaries":true}"#,
+        // Sin pedir permiso solo se aceptan ediciones dentro de la carpeta de la
+        // unidad (su directorio de trabajo): ahí escribe `study/` (RN-07).
+        "--permission-mode",
+        "acceptEdits",
         "--plugin-dir",
     ]
     .map(String::from)
@@ -351,6 +355,8 @@ mod tests {
                 "--include-partial-messages",
                 "--settings",
                 r#"{"showThinkingSummaries":true}"#,
+                "--permission-mode",
+                "acceptEdits",
                 "--plugin-dir",
                 "/recursos/smart-tutor-skills",
                 "--resume",

@@ -59,6 +59,9 @@ pub enum ErrorApp {
     /// El ID de la unidad de estudio no es un nombre de carpeta válido.
     #[error("ID de unidad de estudio inválido")]
     UnidadInvalida,
+    /// El plan de estudio no tiene el formato esperado (CU-02 p.10 alt.).
+    #[error("plan inválido: {mensaje}")]
+    PlanInvalido { mensaje: String },
 }
 
 impl From<std::io::Error> for ErrorApp {
@@ -79,8 +82,12 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::unidades::listar_unidades,
             crate::unidades::revisar_material,
             crate::unidades::crear_unidad,
+            crate::inicializacion::inicializar_plan,
+            crate::inicializacion::responder_inicializacion,
+            crate::inicializacion::cancelar_inicializacion,
+            crate::inicializacion::leer_plan,
         ])
-        .events(collect_events![])
+        .events(collect_events![crate::inicializacion::EventoInicializacion])
         .typ::<ErrorApp>()
         .typ::<crate::agente::EventoAgente>()
         .error_handling(ErrorHandlingMode::Result)

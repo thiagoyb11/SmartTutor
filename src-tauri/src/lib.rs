@@ -2,8 +2,10 @@ use tauri::Manager;
 
 pub mod agente;
 pub mod conexion;
+pub mod inicializacion;
 pub mod ipc;
 pub mod persistencia;
+pub mod plan;
 pub mod unidades;
 
 #[derive(serde::Serialize, specta::Type)]
@@ -40,6 +42,7 @@ pub fn run() {
             let dir_skills = app.path().resource_dir()?.join("smart-tutor-skills");
             let tipo = agente::TipoAgente::ClaudeCode;
             app.manage(unidades::Unidades::new(raiz.clone()));
+            app.manage(inicializacion::Inicializaciones::default());
             app.manage(agente::GestorAgentes::new(agente::adaptador(tipo), raiz, dir_skills));
             // Configuración de la app (HU-01): agente conectado y modelo, sin credenciales.
             let ruta_config = conexion::ruta_config(&app.path().app_config_dir()?);

@@ -24,6 +24,19 @@ export const commands = {
 	revisarMaterial: (rutas: string[], options?: InvokeOptions) => __TAURI_INVOKE<RevisionMaterial>("revisar_material", { rutas }, options),
 	/** "Cargar material": crea la unidad con el material aceptado. */
 	crearUnidad: (datos: DatosUnidad_Deserialize, archivos: ArchivoMaterial[], options?: InvokeOptions) => typedError<Unidad_Serialize, ErrorApp>(__TAURI_INVOKE("crear_unidad", { datos, archivos }, options)),
+	/** Arranca la inicialización (al crear la unidad o con "Inicializar plan"). */
+	inicializarPlan: (unidad: string, options?: InvokeOptions) => typedError<null, ErrorApp>(__TAURI_INVOKE("inicializar_plan", { unidad }, options)),
+	/** "Continuar" con las respuestas a las preguntas del agente. */
+	responderInicializacion: (unidad: string, respuestas: RespuestaInicio[], options?: InvokeOptions) => typedError<null, ErrorApp>(__TAURI_INVOKE("responder_inicializacion", { unidad, respuestas }, options)),
+	/** "Cancelar": termina el agente sin escribir el plan y descarta la conversación. */
+	cancelarInicializacion: (unidad: string, options?: InvokeOptions) => typedError<null, ErrorApp>(__TAURI_INVOKE("cancelar_inicializacion", { unidad }, options)),
+	/** Plan de la unidad, para el Resumen. */
+	leerPlan: (unidad: string, options?: InvokeOptions) => typedError<Plan, ErrorApp>(__TAURI_INVOKE("leer_plan", { unidad }, options)),
+};
+
+/** Events */
+export const events = {
+	eventoInicializacion: makeEvent<EventoInicializacion_Serialize, EventoInicializacion_Deserialize>("evento-inicializacion"),
 };
 
 /** Built-in Tauri events */
@@ -134,7 +147,11 @@ export type ErrorApp =
 	mensaje: string,
 } } | 
 /**  El ID de la unidad de estudio no es un nombre de carpeta válido. */
-{ tipo: "UnidadInvalida" };
+{ tipo: "UnidadInvalida" } | 
+/**  El plan de estudio no tiene el formato esperado (CU-02 p.10 alt.). */
+{ tipo: "PlanInvalido"; detalle: {
+	mensaje: string,
+} };
 
 /**  Estado de los agentes que ve el frontend. */
 export type EstadoAgentes = EstadoAgentes_Serialize | EstadoAgentes_Deserialize;
@@ -165,6 +182,9 @@ export type EstadoAgentes_Serialize = {
 	problema: ProblemaAgente | null,
 };
 
+/**  Estado de un subtema: `[ ]`, `[~]`, `[x]` o `[!]`. */
+export type EstadoSubtema = "Pendiente" | "EnCurso" | "Aprobado" | "ConDeuda";
+
 /**  Lo que el backend reenvía al frontend mientras el agente trabaja. */
 export type EventoAgente = 
 /**  El agente arrancó con esta conversación. */
@@ -194,6 +214,21 @@ export type EventoAgente =
 /**  El agente terminó. */
 { tipo: "Terminado" };
 
+/**  Evento que escucha la página de inicialización. */
+export type EventoInicializacion = EventoInicializacion_Serialize | EventoInicializacion_Deserialize;
+
+/**  Evento que escucha la página de inicialización. */
+export type EventoInicializacion_Deserialize = {
+	unidad: string,
+	paso: PasoInicializacion_Deserialize,
+};
+
+/**  Evento que escucha la página de inicialización. */
+export type EventoInicializacion_Serialize = {
+	unidad: string,
+	paso: PasoInicializacion_Serialize,
+};
+
 /**  Datos de un agente para mostrarlo en Configuración. */
 export type InfoAgente = {
 	tipo: TipoAgente,
@@ -211,14 +246,81 @@ export type Modelo = {
 	nombre: string,
 };
 
+/**  Lo que pasa durante la inicialización de una unidad. */
+export type PasoInicializacion = PasoInicializacion_Serialize | PasoInicializacion_Deserialize;
+
+/**  Lo que pasa durante la inicialización de una unidad. */
+export type PasoInicializacion_Deserialize = 
+/**  Fragmento del razonamiento del agente. */
+{ tipo: "Razonamiento"; datos: string } | 
+/**  El agente usa una herramienta: está trabajando aunque no razone en voz alta. */
+{ tipo: "Trabajando" } | 
+/**  Datos que el agente no pudo inferir, en una sola tanda. */
+{ tipo: "Preguntas"; datos: PreguntaInicio_Deserialize[] } | 
+/**  El plan quedó escrito y válido. */
+{ tipo: "Listo"; datos: Unidad_Deserialize } | 
+/**  "No se pudo generar el plan" (CU-02 p.10 alt.), con el motivo. */
+{ tipo: "Fallo"; datos: string };
+
+/**  Lo que pasa durante la inicialización de una unidad. */
+export type PasoInicializacion_Serialize = 
+/**  Fragmento del razonamiento del agente. */
+{ tipo: "Razonamiento"; datos: string } | 
+/**  El agente usa una herramienta: está trabajando aunque no razone en voz alta. */
+{ tipo: "Trabajando" } | 
+/**  Datos que el agente no pudo inferir, en una sola tanda. */
+{ tipo: "Preguntas"; datos: PreguntaInicio_Serialize[] } | 
+/**  El plan quedó escrito y válido. */
+{ tipo: "Listo"; datos: Unidad_Serialize } | 
+/**  "No se pudo generar el plan" (CU-02 p.10 alt.), con el motivo. */
+{ tipo: "Fallo"; datos: string };
+
+/**  Plan de estudio, como lo ve el frontend. */
+export type Plan = {
+	temas: Tema[],
+	/**  Minutos de lectura de todos los subtemas. */
+	lectura_min: number,
+	/**  Tiempo total estimado con el factor inicial (ver [`Plan::calcular`]). */
+	total_min: number,
+};
+
 export type Pong = {
 	message: string,
 	backend_version: string,
 };
 
+/**  Una pregunta de la inicialización (CU-02 p.6). */
+export type PreguntaInicio = PreguntaInicio_Serialize | PreguntaInicio_Deserialize;
+
+/**  Una pregunta de la inicialización (CU-02 p.6). */
+export type PreguntaInicio_Deserialize = {
+	id: string,
+	texto: string,
+	tipo: TipoPregunta,
+	opciones?: string[],
+	/**  En una pregunta de opciones, si se puede elegir más de una. */
+	multiple?: boolean,
+};
+
+/**  Una pregunta de la inicialización (CU-02 p.6). */
+export type PreguntaInicio_Serialize = {
+	id: string,
+	texto: string,
+	tipo: TipoPregunta,
+	opciones: string[],
+	/**  En una pregunta de opciones, si se puede elegir más de una. */
+	multiple: boolean,
+};
+
 export type ProblemaAgente = {
 	tipo: TipoAgente,
 	error: ErrorApp,
+};
+
+/**  Respuesta del Estudiante a una pregunta. */
+export type RespuestaInicio = {
+	pregunta: string,
+	respuesta: string,
 };
 
 /**  Resultado de revisar lo que se soltó. */
@@ -228,8 +330,28 @@ export type RevisionMaterial = {
 	rechazados: ArchivoMaterial[],
 };
 
+export type Subtema = {
+	/**  Por ejemplo, `1.2`. */
+	id: string,
+	titulo: string,
+	/**  Minutos de lectura estimados. */
+	minutos: number,
+	fuente: string,
+	puntos_clave: string[],
+	estado: EstadoSubtema,
+};
+
+export type Tema = {
+	/**  Por ejemplo, `T1`. */
+	id: string,
+	titulo: string,
+	subtemas: Subtema[],
+};
+
 /**  Agentes soportados. Sumar uno es agregar una variante y su adaptador. */
 export type TipoAgente = "ClaudeCode";
+
+export type TipoPregunta = "fecha" | "opcion" | "texto";
 
 /**  Tipo de unidad: solo descriptivo, no cambia ningún comportamiento. */
 export type TipoUnidad = "Materia" | "Tema" | "UnidadTematica" | "Otro";

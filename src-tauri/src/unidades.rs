@@ -61,7 +61,7 @@ pub struct Metadatos {
 }
 
 /// Una unidad de estudio, como la ve el frontend.
-#[derive(Debug, Clone, PartialEq, Serialize, Type)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
 pub struct Unidad {
     /// También es el nombre de su carpeta en `~/SmartTutor/`.
     pub id: String,
@@ -118,6 +118,32 @@ impl Unidades {
             .collect();
         unidades.sort_by_key(|u| u.nombre.to_lowercase());
         Ok(unidades)
+    }
+
+    /// Carpeta de la unidad. El ID tiene que ser un nombre de carpeta, sin rutas.
+    pub fn carpeta(&self, id: &str) -> Result<PathBuf, ErrorApp> {
+        let valido = !id.is_empty() && !id.starts_with('.') && !id.contains(['/', '\\']);
+        if valido { Ok(self.raiz.join(id)) } else { Err(ErrorApp::UnidadInvalida) }
+    }
+
+    /// Metadatos de una unidad guardada.
+    pub fn metadatos(&self, id: &str) -> Result<Metadatos, ErrorApp> {
+        match persistencia::cargar_archivo::<Metadatos>(&ruta_metadatos(&self.carpeta(id)?))? {
+            Carga::Encontrado(m) => Ok(m),
+            _ => Err(ErrorApp::UnidadInvalida),
+        }
+    }
+
+    /// Registra el plan recién generado (HU-06): guarda la conversación y, si
+    /// la unidad no tenía fecha de examen, la que quedó en `config.md`.
+    pub fn registrar_plan(&self, id: &str, id_conversacion: String, fecha: Option<String>) -> Result<Unidad, ErrorApp> {
+        let mut m = self.metadatos(id)?;
+        m.id_conversacion = Some(id_conversacion);
+        if m.fecha_examen.is_none() {
+            m.fecha_examen = fecha;
+        }
+        persistencia::guardar_archivo(&ruta_metadatos(&self.carpeta(id)?), &m)?;
+        Ok(unidad(id.to_string(), m))
     }
 
     /// Crea la unidad: valida, genera el ID, copia el material y guarda los

@@ -12,8 +12,8 @@ export function Sidebar({ unidades, unidadActiva, view, pendingReviews, locked, 
   unidadActiva: string | null;
   view: ViewId;
   pendingReviews: number;
-  /** Durante un cuestionario no se puede navegar (para no consultar la lectura). */
-  locked: boolean;
+  /** Motivo por el que no se puede navegar (cuestionario o inicialización), o `null`. */
+  locked: string | null;
   onNavigate: (view: ViewId) => void;
   onOpenUnidad: (id: string) => void;
   onAgregarUnidad: () => void;
@@ -56,7 +56,7 @@ export function Sidebar({ unidades, unidadActiva, view, pendingReviews, locked, 
         <div className="absolute inset-x-0 top-12 bottom-0 flex items-center justify-center bg-sidebar/85 p-6 text-center text-[13px] text-ink-muted">
           <div className="flex flex-col items-center gap-2">
             <Icon name="lock" size={22} />
-            <p>Navegación bloqueada durante el cuestionario</p>
+            <p>{locked}</p>
           </div>
         </div>
       )}

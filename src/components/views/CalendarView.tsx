@@ -1,10 +1,13 @@
+import type { ReactNode } from "react";
 import type { CalendarEntry } from "../../types";
 
 const weekdays = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
 /** Mes con los repasos que vencen cada día y la fecha de examen (datos deterministas del motor). */
-export function CalendarView({ title, firstWeekday, days, today, entries }: {
+export function CalendarView({ title, firstWeekday, days, today, entries, nav }: {
   title: string;
+  /** Controles para cambiar de mes, junto a la leyenda. */
+  nav?: ReactNode;
   firstWeekday: number;
   days: number;
   today: number;
@@ -17,9 +20,10 @@ export function CalendarView({ title, firstWeekday, days, today, entries }: {
     <div>
       <div className="mb-[18px] flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-[26px] font-bold">{title}</h1>
-        <div className="flex flex-wrap gap-4 text-[13px] text-ink-muted">
+        <div className="flex flex-wrap items-center gap-4 text-[13px] text-ink-muted">
           <span className="flex items-center gap-1.5"><span className="size-2 rounded-[2px] bg-chart-pink" />Repasos que vencen</span>
           <span className="flex items-center gap-1.5"><span className="size-2 rounded-[2px] bg-ink" />Examen</span>
+          {nav}
         </div>
       </div>
       <div className="mb-2 grid grid-cols-7 gap-2 text-xs text-ink-faint">

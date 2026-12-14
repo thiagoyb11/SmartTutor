@@ -96,3 +96,32 @@ export function escucharArchivosSoltados(eventos: {
     else { eventos.onSobre(false); eventos.onSoltar(payload.paths); }
   });
 }
+
+// Inicialización del plan (HU-06).
+
+import { events } from "./bindings";
+import type { PasoInicializacion, Plan, PreguntaInicio, RespuestaInicio, Subtema, Tema } from "./bindings";
+export type { PasoInicializacion, Plan, PreguntaInicio, RespuestaInicio, Subtema, Tema };
+
+export function inicializarPlan(unidad: string): Promise<Resultado<null>> {
+  return commands.inicializarPlan(unidad);
+}
+
+export function responderInicializacion(unidad: string, respuestas: RespuestaInicio[]): Promise<Resultado<null>> {
+  return commands.responderInicializacion(unidad, respuestas);
+}
+
+export function cancelarInicializacion(unidad: string): Promise<Resultado<null>> {
+  return commands.cancelarInicializacion(unidad);
+}
+
+export function leerPlan(unidad: string): Promise<Resultado<Plan>> {
+  return commands.leerPlan(unidad);
+}
+
+/** Pasos de la inicialización de una unidad. Devuelve la función para dejar de escuchar. */
+export function escucharInicializacion(unidad: string, alPaso: (paso: PasoInicializacion) => void): Promise<() => void> {
+  return events.eventoInicializacion.listen((e) => {
+    if (e.payload.unidad === unidad) alPaso(e.payload.paso);
+  });
+}
