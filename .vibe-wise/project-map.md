@@ -24,7 +24,7 @@ Agent reasoning may stay in English (shown as is in the init trace); the agent's
 - Agent not ready (learner): every section that needs an agent for interaction is greyed out, with a small centered modal asking the student to go to Configuración to connect a provider.
 - Model selector: once connected, in the same row: [LOGO, NOMBRE … [modelo ▾] [DESCONECTAR]] (AI proposal, learner accepted).
 - Configuración entry point: plain gear icon at the bottom left (learner).
-- Logo (learner chose option B, 2026-12-14): graduation cap resting on a chat bubble, blues #2563EB/#1D4ED8/#93C5FD. Designed in Figma (file "SmartTutor — Logo"), exported to `src/assets/logo.svg`. App icon (Tauri icons) derived from it: pending.
+- Logo (learner chose option B, 2026-12-14): graduation cap resting on a chat bubble, blues #2563EB/#1D4ED8/#93C5FD. Designed in Figma (file "SmartTutor — Logo"), exported to `src/assets/logo.svg`. App icon (2026-12-14): logo on a white-to-light-blue rounded square (macOS grid 824/1024), designed in Figma (frame "Ícono de app — 1024") but rendered locally by `src-tauri/icons/fuente/generar-icono.swift` (Figma PNG export came out opaque with the canvas grey), then `tauri icon`.
 
 ## Components
 (chosen by learner and confirmed at Design checkpoint 2026-12-04; not implemented)
