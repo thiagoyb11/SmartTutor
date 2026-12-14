@@ -462,7 +462,7 @@ Como Estudiante, quiero consultar dudas de teoría mientras estudio, basadas en 
 - [ ] Mientras llega la respuesta se muestra “Detener”, que la interrumpe y deja visible lo recibido (CU-14 p.5 alt.).
 - [ ] La respuesta se muestra a medida que llega, cita la fuente y cierra con una pregunta de chequeo (CU-14 p.4–6).
 - [ ] Un tema todavía no estudiado se explica igual, indicando en qué subtema está (CU-14 p.4 alt.).
-- [ ] La conversación es la misma de la unidad de estudio, retomada con `--resume` (RN-02).
+- [ ] El chat parte de la conversación de la unidad de estudio (`--resume` con `--fork-session`) y no la modifica (RN-02, RN-03).
 
 ### HU-33 Manejar errores y consultas fuera de alcance en el chat
 **CU:** CU-14 · **Prioridad:** Media · **Estimación:** 2 · **Depende de:** HU-32
