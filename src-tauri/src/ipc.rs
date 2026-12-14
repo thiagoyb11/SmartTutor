@@ -32,6 +32,15 @@ pub enum ErrorApp {
     /// El agente devolvió un error o terminó con un código distinto de 0.
     #[error("error del agente: {mensaje}")]
     Agente { mensaje: String },
+    /// La unidad de estudio ya tiene un agente activo.
+    #[error("la unidad de estudio ya tiene un agente activo")]
+    Ocupado,
+    /// La unidad de estudio no tiene un agente activo.
+    #[error("la unidad de estudio no tiene un agente activo")]
+    SinAgente,
+    /// El ID de la unidad de estudio no es un nombre de carpeta válido.
+    #[error("ID de unidad de estudio inválido")]
+    UnidadInvalida,
 }
 
 impl From<std::io::Error> for ErrorApp {

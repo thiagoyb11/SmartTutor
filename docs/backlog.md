@@ -83,17 +83,22 @@ Habilitadores del backend en Rust que usan varias historias. Salen de "Component
 
 Lanzar y administrar `claude -p` desde el backend.
 
-- [ ] Lanza `claude -p` en la carpeta de la unidad de estudio (`~/SmartTutor/<id>/`, RN-13) y se comunica por stdin/stdout con stream-json, sin HTTP.
-- [ ] Cada instancia se lanza con `--plugin-dir` apuntando a `smart-tutor-skills`, empaquetado como recurso de la app, e invoca las skills por su nombre completo (`smart-tutor-skills:<skill>`) (SPK-11).
-- [ ] La inicialización corre en una instancia propia que crea la conversación de la unidad de estudio y termina con la inicialización; si falla o se cancela, la conversación se descarta (SPK-02, RN-02).
-- [ ] Después reutiliza siempre esa conversación con `--resume` (RN-02).
-- [ ] Un proceso por paso de estudio, vivo durante todo el paso. Las tareas fuera de un paso (inicialización, rehacer planificación) corren cada una en un proceso propio que termina con la tarea; no hay proceso general (RN-03).
+- [x] Lanza `claude -p` en la carpeta de la unidad de estudio (`~/SmartTutor/<id>/`, RN-13) y se comunica por stdin/stdout con stream-json, sin HTTP.
+- [x] Cada instancia se lanza con `--plugin-dir` apuntando a `smart-tutor-skills`, empaquetado como recurso de la app (SPK-11). La invocación de las skills por su nombre completo (`smart-tutor-skills:<skill>`) se hace en cada historia que las usa; empaquetar el fork como recurso queda pendiente.
+- [x] La inicialización corre en una instancia propia que crea la conversación de la unidad de estudio con un ID nuevo y termina con la inicialización. Si falla o se cancela, el ID no se guarda y la conversación queda descartada: nunca se retoma y no se borra nada del almacenamiento del agente (SPK-02, RN-02).
+- [x] Después reutiliza siempre esa conversación con `--resume` (RN-02). Guardar el ID en los metadatos es parte de HU-03 y HU-05.
+- [x] Un proceso por paso de estudio, vivo durante todo el paso. Las tareas fuera de un paso (inicialización, rehacer planificación) corren cada una en un proceso propio que termina con la tarea; no hay proceso general (RN-03). Una unidad de estudio tiene como máximo un agente activo (`ErrorApp::Ocupado`).
 - [x] Permite detener una respuesta en curso sin terminar el proceso del paso (CU-14 p.5 alt.). Verificado con el CLI real: `control_request` de tipo `interrupt`; el proceso sigue respondiendo.
-
-Paso 1 implementado en `src-tauri/src/agente/` con el patrón Adapter, para sumar otros agentes (agy, Codex, opencode) sin tocar el resto del backend. `mod.rs` define la interfaz común: `AdaptadorAgente::lanzar`, `Agente` (enviar, detener, terminar), `EventoAgente` y `TipoAgente`. `proceso.rs` es la base reutilizable para los CLI que hablan por stdin/stdout, y `claude_code.rs` es el adaptador de Claude Code. El proceso corre en su propio grupo y se termina con SIGTERM y, si hace falta, SIGKILL, para no dejar subprocesos huérfanos. La conversación nueva usa un ID elegido por la app (`--session-id`). Falta el paso 2: la política de procesos por paso y por tarea, y el descarte de la conversación si la inicialización falla.
 - [x] Reenvía al frontend la salida a medida que llega: la traza de razonamiento durante la inicialización y las respuestas en vivo. Verificado con Claude Code 2.1.346: el razonamiento llega **resumido** solo si se lanza con `--settings '{"showThinkingSummaries":true}'`; sin ese ajuste llega vacío. El resumen llega en inglés.
-- [ ] Se prueba si `--setting-sources` sin `user` oculta los plugins instalados por el Estudiante sin romper su login; si funciona, se pasa a SPK-05.
+- [x] Se prueba si `--setting-sources` sin `user` oculta los plugins instalados por el Estudiante sin romper su login; si funciona, se pasa a SPK-05. Verificado el 2026-12-14 con `--setting-sources project,local`: el login funciona y se ocultan los plugins, los servidores MCP y la mayoría de las skills del usuario. Pasa a SPK-05.
 - [x] Detecta si el proceso termina con error y lo informa al frontend para ofrecer "Reintentar" (`ErrorApp::SinSesion`, `Agente`, `NoEncontrado`).
+
+Implementado en `src-tauri/src/agente/` con el patrón Adapter, para sumar otros agentes (agy, Codex, opencode) sin tocar el resto del backend:
+
+- `mod.rs` define la interfaz común: `AdaptadorAgente::lanzar`, `Agente` (enviar, detener, terminar), `EventoAgente` y `TipoAgente`.
+- `proceso.rs` es la base reutilizable para los CLI que hablan por stdin/stdout. El proceso corre en su propio grupo y se termina con SIGTERM y, si hace falta, SIGKILL, para no dejar subprocesos huérfanos.
+- `claude_code.rs` es el adaptador de Claude Code.
+- `gestor.rs` (`GestorAgentes`) aplica la política de procesos con cualquier adaptador. Se registra como estado de Tauri y cierra todos los agentes al salir de la app.
 
 ### TEC-02 Capa de IPC entre el frontend y el backend
 **Prioridad:** Alta · **Estimación:** 3
@@ -534,7 +539,7 @@ Cada spike tiene un timebox y termina con una decisión registrada en `.vibe-wis
 | SPK-02 | Qué proceso del agente ejecuta la inicialización (`init`). **Resuelto el 2026-12-08:** instancia propia que crea la conversación de la unidad de estudio (CU-02) | TEC-01, HU-06 | 2 h |
 | SPK-03 | Señal de "lectura lista": eventos de herramientas en stdout o file watcher | HU-14 | 4 h |
 | SPK-04 | Formato JSON de preguntas y respuestas entre el agente y el backend; si se modifica study-skills o es propio de SmartTutor | TEC-07 | 1 día |
-| SPK-05 | Mecanismo de guard rails del agente | TEC-08 | 1 día |
+| SPK-05 | Mecanismo de guard rails del agente. Candidato verificado en TEC-01: `--setting-sources project,local` oculta los plugins, los servidores MCP y la mayoría de las skills del usuario sin romper el login | TEC-08 | 1 día |
 | SPK-06 | Punto de entrada para el quiz suelto y para el examen diagnóstico | HU-31 | 2 h |
 | SPK-07 | Dónde se edita la fecha de examen: `config.md` o estado de la app | HU-40 | 2 h |
 | SPK-08 | Si el quiz que se repite después de "releer" vuelve a tener revancha | HU-20 | 1 h |

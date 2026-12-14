@@ -14,7 +14,10 @@
 //! paso; RN-03) vive en otro módulo y usa solo esta interfaz.
 
 mod claude_code;
+mod gestor;
 mod proceso;
+#[cfg(test)]
+mod prueba;
 
 use std::path::PathBuf;
 
@@ -25,6 +28,7 @@ use specta::Type;
 use crate::ipc::ErrorApp;
 
 pub use claude_code::ClaudeCode;
+pub use gestor::{GestorAgentes, UsoAgente};
 
 /// Agentes soportados. Sumar uno es agregar una variante y su adaptador.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]

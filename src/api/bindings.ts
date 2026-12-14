@@ -60,7 +60,13 @@ export type ErrorApp =
 /**  El agente devolvió un error o terminó con un código distinto de 0. */
 { tipo: "Agente"; detalle: {
 	mensaje: string,
-} };
+} } | 
+/**  La unidad de estudio ya tiene un agente activo. */
+{ tipo: "Ocupado" } | 
+/**  La unidad de estudio no tiene un agente activo. */
+{ tipo: "SinAgente" } | 
+/**  El ID de la unidad de estudio no es un nombre de carpeta válido. */
+{ tipo: "UnidadInvalida" };
 
 /**  Lo que el backend reenvía al frontend mientras el agente trabaja. */
 export type EventoAgente = 

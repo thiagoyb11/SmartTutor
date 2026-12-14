@@ -1,3 +1,5 @@
+use tauri::Manager;
+
 pub mod agente;
 pub mod ipc;
 pub mod persistencia;
@@ -29,8 +31,21 @@ pub fn run() {
         .invoke_handler(builder.invoke_handler())
         .setup(move |app| {
             builder.mount_events(app)?;
+            // Raíz de la app: una carpeta por unidad de estudio (RN-13).
+            let raiz = app.path().home_dir()?.join("SmartTutor");
+            // Skills de SmartTutor empaquetadas como recurso (SPK-11).
+            let dir_skills = app.path().resource_dir()?.join("smart-tutor-skills");
+            let tipo = agente::TipoAgente::ClaudeCode;
+            app.manage(agente::GestorAgentes::new(agente::adaptador(tipo), raiz, dir_skills));
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|app, evento| {
+            // Cierre ordenado: el agente recibe SIGTERM y alcanza a guardar la conversación.
+            if let tauri::RunEvent::Exit = evento {
+                let gestor = app.state::<agente::GestorAgentes>();
+                tauri::async_runtime::block_on(gestor.terminar_todos());
+            }
+        });
 }
