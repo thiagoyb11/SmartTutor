@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Icon } from "../ui/Icon";
 
-/** Carpeta colapsable (una materia). Abierta: chevron hacia abajo; cerrada: hacia la izquierda. */
+/** Carpeta colapsable (una unidad de estudio). Abierta: chevron hacia abajo; cerrada: hacia la izquierda. */
 export function SidebarGroup({ label, defaultOpen = false, children }: { label: string; defaultOpen?: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(defaultOpen);
   return (

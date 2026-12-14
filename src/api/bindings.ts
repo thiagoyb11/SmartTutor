@@ -18,6 +18,12 @@ export const commands = {
 	desconectarAgente: (options?: InvokeOptions) => typedError<EstadoAgentes_Serialize, ErrorApp>(__TAURI_INVOKE("desconectar_agente", undefined, options)),
 	/** Selector de modelo. `modelo`: `null` para el predeterminado del agente. */
 	elegirModelo: (modelo: string | null, options?: InvokeOptions) => typedError<EstadoAgentes_Serialize, ErrorApp>(__TAURI_INVOKE("elegir_modelo", { modelo }, options)),
+	/** Unidades de estudio guardadas, para el Sidebar. */
+	listarUnidades: (options?: InvokeOptions) => typedError<Unidad_Serialize[], ErrorApp>(__TAURI_INVOKE("listar_unidades", undefined, options)),
+	/** Revisa los archivos soltados o elegidos: aceptados y rechazados. */
+	revisarMaterial: (rutas: string[], options?: InvokeOptions) => __TAURI_INVOKE<RevisionMaterial>("revisar_material", { rutas }, options),
+	/** "Cargar material": crea la unidad con el material aceptado. */
+	crearUnidad: (datos: DatosUnidad_Deserialize, archivos: ArchivoMaterial[], options?: InvokeOptions) => typedError<Unidad_Serialize, ErrorApp>(__TAURI_INVOKE("crear_unidad", { datos, archivos }, options)),
 };
 
 /** Built-in Tauri events */
@@ -69,6 +75,32 @@ export type AgenteConectado_Serialize = {
 	modelo: string | null,
 };
 
+/**  Un archivo a copiar: de dónde viene y dónde queda dentro de la unidad. */
+export type ArchivoMaterial = {
+	origen: string,
+	/**  Ruta relativa dentro de la unidad (conserva la estructura de una carpeta soltada). */
+	destino: string,
+};
+
+/**  Lo que el Estudiante completa en el formulario. */
+export type DatosUnidad = DatosUnidad_Serialize | DatosUnidad_Deserialize;
+
+/**  Lo que el Estudiante completa en el formulario. */
+export type DatosUnidad_Deserialize = {
+	nombre: string,
+	tipo?: TipoUnidad | null,
+	/**  `AAAA-MM-DD`, desde hoy. */
+	fecha_examen?: string | null,
+};
+
+/**  Lo que el Estudiante completa en el formulario. */
+export type DatosUnidad_Serialize = {
+	nombre: string,
+	tipo: TipoUnidad | null,
+	/**  `AAAA-MM-DD`, desde hoy. */
+	fecha_examen: string | null,
+};
+
 /**  Error que un command devuelve al frontend. */
 export type ErrorApp = 
 /**  Falla de lectura o escritura de archivos. */
@@ -87,6 +119,20 @@ export type ErrorApp =
 { tipo: "SinAgente" } | 
 /**  El modelo elegido no es uno de los que acepta el agente. */
 { tipo: "ModeloInvalido" } | 
+/**  Nombre de unidad vacío, de más de 80 caracteres o repetido (HU-04). */
+{ tipo: "NombreInvalido" } | 
+/**  La fecha del examen no es válida o ya pasó. */
+{ tipo: "FechaInvalida" } | 
+/**  La unidad necesita al menos un archivo de material. */
+{ tipo: "SinArchivos" } | 
+/**  Archivos que no son material de estudio (CU-01 p.4 alt.). */
+{ tipo: "ArchivosNoAdmitidos"; detalle: {
+	archivos: string[],
+} } | 
+/**  No se pudo copiar el material; la carpeta creada se borró (CU-01 p.5 alt.). */
+{ tipo: "CopiaFallida"; detalle: {
+	mensaje: string,
+} } | 
 /**  El ID de la unidad de estudio no es un nombre de carpeta válido. */
 { tipo: "UnidadInvalida" };
 
@@ -175,8 +221,43 @@ export type ProblemaAgente = {
 	error: ErrorApp,
 };
 
+/**  Resultado de revisar lo que se soltó. */
+export type RevisionMaterial = {
+	aceptados: ArchivoMaterial[],
+	/**  Archivos con un tipo que no es de estudio (CU-01 p.4 alt.). */
+	rechazados: ArchivoMaterial[],
+};
+
 /**  Agentes soportados. Sumar uno es agregar una variante y su adaptador. */
 export type TipoAgente = "ClaudeCode";
+
+/**  Tipo de unidad: solo descriptivo, no cambia ningún comportamiento. */
+export type TipoUnidad = "Materia" | "Tema" | "UnidadTematica" | "Otro";
+
+/**  Una unidad de estudio, como la ve el frontend. */
+export type Unidad = Unidad_Serialize | Unidad_Deserialize;
+
+/**  Una unidad de estudio, como la ve el frontend. */
+export type Unidad_Deserialize = {
+	/**  También es el nombre de su carpeta en `~/SmartTutor/`. */
+	id: string,
+	nombre: string,
+	tipo?: TipoUnidad | null,
+	fecha_examen?: string | null,
+	/**  Ya tiene plan de estudio (se inicializó). */
+	tiene_plan: boolean,
+};
+
+/**  Una unidad de estudio, como la ve el frontend. */
+export type Unidad_Serialize = {
+	/**  También es el nombre de su carpeta en `~/SmartTutor/`. */
+	id: string,
+	nombre: string,
+	tipo: TipoUnidad | null,
+	fecha_examen: string | null,
+	/**  Ya tiene plan de estudio (se inicializó). */
+	tiene_plan: boolean,
+};
 
 /* Tauri Specta runtime */
 async function typedError<T, E>(result: Promise<T>): Promise<{ status: "ok"; data: T } | { status: "error"; error: E }> {

@@ -203,26 +203,33 @@ Como Estudiante, quiero poder seguir usando la app aunque el agente no esté dis
 
 Como Estudiante, quiero agregar una unidad de estudio cargando mi material, para preparar cada examen por separado.
 
-- [ ] "Agregar unidad de estudio" abre un formulario con Nombre, Tipo (Materia, Tema, Unidad temática, Otro; opcional y solo descriptivo), Fecha del examen (opcional, desde hoy) y un área para arrastrar y soltar archivos con "Elegir archivos" (CU-01 p.1–2).
-- [ ] Hace falta al menos un archivo y solo se aceptan tipos de estudio (`.pdf`, `.pptx`, `.key`, `.docx`, `.md`, `.tex`, `.txt`, `.ipynb` o código); los rechazados se listan con "Quitar y continuar" y "Volver" (CU-01 p.4 alt.).
-- [ ] "Cargar material" crea `~/SmartTutor/<id>/` con un ID fijo, copia los archivos tal como se soltaron y guarda nombre, tipo y fecha en el archivo de metadatos (CU-01 p.5, RN-13).
-- [ ] Si la copia falla, se borra la carpeta creada y se muestra "No se pudo copiar el material" (CU-01 p.5 alt.).
-- [ ] Al terminar la copia arranca la inicialización del plan (CU-01 p.6).
+- [x] "Agregar unidad de estudio" abre un formulario con Nombre, Tipo (Materia, Tema, Unidad temática, Otro; opcional y solo descriptivo), Fecha del examen (opcional, desde hoy) y un área para arrastrar y soltar archivos con "Elegir archivos" (CU-01 p.1–2).
+- [x] Hace falta al menos un archivo y solo se aceptan tipos de estudio (`.pdf`, `.pptx`, `.key`, `.docx`, `.md`, `.tex`, `.txt`, `.ipynb` o código); los rechazados se listan con "Quitar y continuar" y "Volver" (CU-01 p.4 alt.).
+- [x] "Cargar material" crea `~/SmartTutor/<id>/` con un ID fijo, copia los archivos tal como se soltaron y guarda nombre, tipo y fecha en el archivo de metadatos (CU-01 p.5, RN-13).
+- [x] Si la copia falla, se borra la carpeta creada y se muestra "No se pudo copiar el material" (CU-01 p.5 alt.).
+- [ ] Al terminar la copia arranca la inicialización del plan (CU-01 p.6). Queda para HU-06, que lanza el agente; hoy se abre el Resumen de la unidad con "Inicializar plan".
+
+> **Notas de implementación (2026-12-14, junto con HU-04 y HU-05):**
+> - "Agregar unidad de estudio" es un "+" al lado del título de la sección en el Sidebar y abre un modal centrado. Sin agente conectado, el "+" muestra el modal "Conectá un proveedor".
+> - El ID tiene la forma `u-xxxxxxxx` (8 caracteres hexadecimales al azar); la carpeta se crea con `create_dir`, que falla si ya existe, así que dos unidades nunca la comparten.
+> - Los metadatos van en `<unidad>/.smarttutor/unidad.json` (nombre, tipo, fecha del examen, fecha de creación e `id_conversacion`, vacío hasta HU-06), con la escritura atómica de TEC-05.
+> - Se pueden soltar archivos y carpetas: las carpetas conservan su estructura y se omiten los archivos ocultos y los enlaces. Si dos archivos sueltos tienen el mismo nombre, el segundo queda como `nombre (2).ext`.
+> - El backend vuelve a validar nombre, fecha, tipos y rutas: la UI solo avisa antes.
 
 ### HU-04 Nombrar la unidad de estudio
 **CU:** CU-01 · **Prioridad:** Alta · **Estimación:** 1 · **Depende de:** HU-03
 
-- [ ] El nombre es obligatorio, de hasta 80 caracteres y no puede repetirse (CU-01 p.2 y p.4).
-- [ ] El nombre se guarda en el archivo de metadatos, no en el nombre de la carpeta (RN-13).
-- [ ] Un nombre inválido muestra "Ingresá un nombre que no use otra unidad de estudio".
+- [x] El nombre es obligatorio, de hasta 80 caracteres y no puede repetirse (CU-01 p.2 y p.4).
+- [x] El nombre se guarda en el archivo de metadatos, no en el nombre de la carpeta (RN-13).
+- [x] Un nombre inválido muestra "Ingresá un nombre que no use otra unidad de estudio".
 
 ### HU-05 Ver las unidades de estudio en el Sidebar
 **CU:** CU-01 · **Prioridad:** Alta · **Estimación:** 2 · **Depende de:** HU-03
 
-- [ ] Cada unidad de estudio aparece dentro de "Unidades de estudio" con su "Resumen" y sus lecturas (CU-01 p.7).
-- [ ] La app muestra el ID de cada unidad de estudio para poder ubicar su carpeta (RN-13).
-- [ ] Una unidad de estudio sin plan muestra en su Resumen el botón "Inicializar plan".
-- [ ] Las unidades de estudio persisten entre sesiones de la app, a partir de los metadatos de cada carpeta de `~/SmartTutor/`.
+- [x] Cada unidad de estudio aparece dentro de "Unidades de estudio" con su "Resumen" y sus lecturas (CU-01 p.7).
+- [x] La app muestra el ID de cada unidad de estudio para poder ubicar su carpeta (RN-13).
+- [x] Una unidad de estudio sin plan muestra en su Resumen el botón "Inicializar plan".
+- [x] Las unidades de estudio persisten entre sesiones de la app, a partir de los metadatos de cada carpeta de `~/SmartTutor/`.
 
 ### HU-06 Generar el plan de estudio con el agente
 **CU:** CU-02 · **Prioridad:** Alta · **Estimación:** 8 · **Depende de:** TEC-01, TEC-03, SPK-02

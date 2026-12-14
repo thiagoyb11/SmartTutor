@@ -9,15 +9,16 @@ import { StudyProgressBar } from "./StudyProgressBar";
  */
 export function TopBar({ crumbs, progress, reviews }: {
   crumbs: string[];
-  progress: StudyProgress;
-  reviews: DailyReviews;
+  /** Solo con un plan de estudio; `null` los oculta. */
+  progress: StudyProgress | null;
+  reviews: DailyReviews | null;
 }) {
   return (
     <header data-tauri-drag-region className="@container flex h-[61px] shrink-0 items-center gap-4 border-b border-line px-7">
       <Breadcrumb items={crumbs} />
       <div className="ml-auto flex shrink-0 items-center gap-4">
-        <div className="hidden @[720px]:block"><StudyProgressBar progress={progress} /></div>
-        <div className="hidden @[960px]:block"><DailyGoalIndicator reviews={reviews} /></div>
+        {progress && <div className="hidden @[720px]:block"><StudyProgressBar progress={progress} /></div>}
+        {reviews && <div className="hidden @[960px]:block"><DailyGoalIndicator reviews={reviews} /></div>}
       </div>
     </header>
   );

@@ -41,6 +41,21 @@ pub enum ErrorApp {
     /// El modelo elegido no es uno de los que acepta el agente.
     #[error("modelo inválido para el agente")]
     ModeloInvalido,
+    /// Nombre de unidad vacío, de más de 80 caracteres o repetido (HU-04).
+    #[error("nombre de unidad de estudio inválido")]
+    NombreInvalido,
+    /// La fecha del examen no es válida o ya pasó.
+    #[error("fecha del examen inválida")]
+    FechaInvalida,
+    /// La unidad necesita al menos un archivo de material.
+    #[error("falta el material")]
+    SinArchivos,
+    /// Archivos que no son material de estudio (CU-01 p.4 alt.).
+    #[error("archivos no admitidos")]
+    ArchivosNoAdmitidos { archivos: Vec<String> },
+    /// No se pudo copiar el material; la carpeta creada se borró (CU-01 p.5 alt.).
+    #[error("no se pudo copiar el material: {mensaje}")]
+    CopiaFallida { mensaje: String },
     /// El ID de la unidad de estudio no es un nombre de carpeta válido.
     #[error("ID de unidad de estudio inválido")]
     UnidadInvalida,
@@ -61,6 +76,9 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::conexion::conectar_agente,
             crate::conexion::desconectar_agente,
             crate::conexion::elegir_modelo,
+            crate::unidades::listar_unidades,
+            crate::unidades::revisar_material,
+            crate::unidades::crear_unidad,
         ])
         .events(collect_events![])
         .typ::<ErrorApp>()

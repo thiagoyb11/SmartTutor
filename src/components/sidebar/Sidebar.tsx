@@ -1,4 +1,5 @@
-import type { Materia, SubtopicStatus, ViewId } from "../../types";
+import type { Unidad } from "../../api";
+import type { ViewId } from "../../types";
 import { Badge } from "../ui/Badge";
 import { Icon } from "../ui/Icon";
 import { SidebarGroup } from "./SidebarGroup";
@@ -6,26 +7,16 @@ import { SidebarItem } from "./SidebarItem";
 import { SidebarSearch } from "./SidebarSearch";
 import { SidebarSectionLabel } from "./SidebarSectionLabel";
 
-const statusDot: Record<SubtopicStatus, string> = {
-  done: "bg-chart-blue",
-  inProgress: "bg-surface border-2 border-chart-blue",
-  pending: "border-[1.5px] border-ink-faint/60",
-  debt: "bg-warn",
-};
-
-const statusLabel: Record<SubtopicStatus, string> = {
-  done: "aprobado", inProgress: "en curso", pending: "pendiente", debt: "aprobado con deuda",
-};
-
-export function Sidebar({ materias, view, activeLectura, pendingReviews, locked, onNavigate, onOpenLectura, onOpenSettings }: {
-  materias: Materia[];
+export function Sidebar({ unidades, unidadActiva, view, pendingReviews, locked, onNavigate, onOpenUnidad, onAgregarUnidad, onOpenSettings }: {
+  unidades: Unidad[];
+  unidadActiva: string | null;
   view: ViewId;
-  activeLectura: string | null;
   pendingReviews: number;
   /** Durante un cuestionario no se puede navegar (para no consultar la lectura). */
   locked: boolean;
   onNavigate: (view: ViewId) => void;
-  onOpenLectura: (id: string) => void;
+  onOpenUnidad: (id: string) => void;
+  onAgregarUnidad: () => void;
   onOpenSettings: () => void;
 }) {
   return (
@@ -37,18 +28,21 @@ export function Sidebar({ materias, view, activeLectura, pendingReviews, locked,
         trailing={pendingReviews > 0 && <Badge variant="count" label={`${pendingReviews} repasos pendientes`}>{pendingReviews}</Badge>} />
       <SidebarItem label="Calendario" icon="calendar" active={view === "calendar"} onClick={() => onNavigate("calendar")} />
 
-      <SidebarSectionLabel>Materias</SidebarSectionLabel>
-      {materias.map((m, i) => (
-        <SidebarGroup key={m.name} label={m.name} defaultOpen={i === 0}>
-          <SidebarItem nested label="Resumen" active={view === "summary"} onClick={() => onNavigate("summary")} />
-          {m.lecturas.map((l) => (
-            <SidebarItem key={l.id} nested label={`${l.id} ${l.title}`}
-              active={(view === "reading" || view === "quiz") && activeLectura === l.id}
-              onClick={() => onOpenLectura(l.id)}
-              leading={<span title={statusLabel[l.status]} className={`size-2 shrink-0 rounded-full ${statusDot[l.status]}`} />} />
-          ))}
-        </SidebarGroup>
-      ))}
+      <SidebarSectionLabel action={
+        <button onClick={onAgregarUnidad} aria-label="Agregar unidad de estudio" title="Agregar unidad de estudio"
+          className="flex size-6 items-center justify-center rounded-[6px] text-ink-muted hover:bg-white/60 hover:text-ink">
+          <Icon name="plus" size={15} strokeWidth={2} />
+        </button>
+      }>Unidades de estudio</SidebarSectionLabel>
+      <div className="flex min-h-0 flex-col gap-1 overflow-y-auto">
+        {unidades.length === 0 && <p className="px-2.5 text-[13px] text-ink-faint">Todavía no agregaste ninguna.</p>}
+        {unidades.map((u) => (
+          <SidebarGroup key={u.id} label={u.nombre} defaultOpen={u.id === unidadActiva}>
+            <SidebarItem nested label="Resumen" active={view === "summary" && unidadActiva === u.id}
+              onClick={() => onOpenUnidad(u.id)} />
+          </SidebarGroup>
+        ))}
+      </div>
 
       <div className="mt-auto pt-2">
         <button onClick={onOpenSettings} aria-label="Configuración" title="Configuración"
