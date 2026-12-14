@@ -52,7 +52,44 @@ export const tauriEvents = {
 /**  Error que un command devuelve al frontend. */
 export type ErrorApp = 
 /**  Falla de lectura o escritura de archivos. */
-{ tipo: "Io"; detalle: string };
+{ tipo: "Io"; detalle: string } | 
+/**  No se encontró el ejecutable de Claude Code. */
+{ tipo: "NoEncontrado" } | 
+/**  Claude Code no tiene una sesión iniciada. */
+{ tipo: "SinSesion" } | 
+/**  El agente devolvió un error o terminó con un código distinto de 0. */
+{ tipo: "Agente"; detalle: {
+	mensaje: string,
+} };
+
+/**  Lo que el backend reenvía al frontend mientras el agente trabaja. */
+export type EventoAgente = 
+/**  El agente arrancó con esta conversación. */
+{ tipo: "Inicio"; datos: {
+	id_sesion: string,
+} } | 
+/**  Fragmento de texto de la respuesta, a medida que se genera. */
+{ tipo: "TextoParcial"; datos: string } | 
+/**  Fragmento del razonamiento, a medida que se genera (si el agente lo entrega). */
+{ tipo: "RazonamientoParcial"; datos: string } | 
+/**  Bloque de texto completo de la respuesta. */
+{ tipo: "Texto"; datos: string } | 
+/**  Bloque de razonamiento completo. */
+{ tipo: "Razonamiento"; datos: string } | 
+/**  El agente usa una herramienta (solo el nombre: la UI no muestra acciones). */
+{ tipo: "Herramienta"; datos: {
+	nombre: string,
+} } | 
+/**  Terminó la respuesta al último mensaje. */
+{ tipo: "Resultado"; datos: {
+	texto: string,
+} } | 
+/**  La respuesta se detuvo a pedido del Estudiante; el agente sigue vivo. */
+{ tipo: "Detenido" } | 
+/**  La respuesta o el agente fallaron. */
+{ tipo: "Error"; datos: ErrorApp } | 
+/**  El agente terminó. */
+{ tipo: "Terminado" };
 
 export type Pong = {
 	message: string,

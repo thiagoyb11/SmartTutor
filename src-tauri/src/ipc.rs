@@ -17,12 +17,21 @@ use tauri_specta::{Builder, ErrorHandlingMode, collect_commands, collect_events}
 const RUTA_BINDINGS: &str = "../src/api/bindings.ts";
 
 /// Error que un command devuelve al frontend.
-#[derive(Debug, thiserror::Error, Serialize, Type)]
+#[derive(Debug, Clone, PartialEq, thiserror::Error, Serialize, Type)]
 #[serde(tag = "tipo", content = "detalle")]
 pub enum ErrorApp {
     /// Falla de lectura o escritura de archivos.
     #[error("error de entrada/salida: {0}")]
     Io(String),
+    /// No se encontró el ejecutable de Claude Code.
+    #[error("no se encontró Claude Code")]
+    NoEncontrado,
+    /// Claude Code no tiene una sesión iniciada.
+    #[error("Claude Code no tiene una sesión iniciada")]
+    SinSesion,
+    /// El agente devolvió un error o terminó con un código distinto de 0.
+    #[error("error del agente: {mensaje}")]
+    Agente { mensaje: String },
 }
 
 impl From<std::io::Error> for ErrorApp {
@@ -37,6 +46,7 @@ pub fn builder() -> Builder<tauri::Wry> {
         .commands(collect_commands![crate::ping])
         .events(collect_events![])
         .typ::<ErrorApp>()
+        .typ::<crate::agente::EventoAgente>()
         .error_handling(ErrorHandlingMode::Result)
 }
 

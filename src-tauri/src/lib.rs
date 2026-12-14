@@ -1,3 +1,4 @@
+pub mod agente;
 pub mod ipc;
 pub mod persistencia;
 

@@ -64,7 +64,7 @@ Reglas compartidas por todas las fichas; las fichas las citan como RN-xx en Obse
 |---|---|---|
 | RN-01 | Todo lo determinístico (tiempos, factor de ritmo, progreso, puntajes, calibración, cola de repaso, fechas) lo calcula el Sistema; el Agente solo hace el trabajo no determinístico. | project-map: principio "deterministic work in code" |
 | RN-02 | Cada unidad de estudio (carpeta) tiene exactamente una conversación con el Agente, reutilizada siempre (`--resume`). La crea la instancia de inicialización (CU-02); si la inicialización falla o se cancela, esa conversación se descarta. | project-map: Folder model; SPK-02 |
-| RN-03 | Un proceso del Agente por `study:next`, vivo durante todo el paso. Fuera de un paso, las solicitudes van a un proceso general que vive hasta que empieza un paso o se cierra la app. | project-map: Agent process lifecycle |
+| RN-03 | Un proceso del Agente por `study:next`, vivo durante todo el paso. El chat solo está habilitado durante un paso y va a ese proceso. Las tareas del Agente fuera de un paso (inicialización, rehacer planificación) corren cada una en un proceso propio que termina con la tarea; no hay proceso general. | project-map: Agent process lifecycle (actualizado 2026-12-14) |
 | RN-04 | El estado de la sesión se persiste al **final** de cada estado, cuando ya se conoce la transición (escritura atómica: temporal + rename). No se guarda nada dentro de un estado. | project-map: Persistence model |
 | RN-05 | Si la app se cierra en medio de un estado, al volver se repite el estado completo. | project-map: State persistence rule |
 | RN-06 | El JSON de estado tiene prioridad sobre los archivos de `study/` ante un conflicto. | project-map |

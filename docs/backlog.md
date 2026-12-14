@@ -87,10 +87,13 @@ Lanzar y administrar `claude -p` desde el backend.
 - [ ] Cada instancia se lanza con `--plugin-dir` apuntando a `smart-tutor-skills`, empaquetado como recurso de la app, e invoca las skills por su nombre completo (`smart-tutor-skills:<skill>`) (SPK-11).
 - [ ] La inicialización corre en una instancia propia que crea la conversación de la unidad de estudio y termina con la inicialización; si falla o se cancela, la conversación se descarta (SPK-02, RN-02).
 - [ ] Después reutiliza siempre esa conversación con `--resume` (RN-02).
-- [ ] Un proceso por paso de estudio, vivo durante todo el paso. Fuera de un paso usa un proceso general, que se reutiliza si está vivo y termina cuando empieza un paso o se cierra la app (RN-03).
-- [ ] Reenvía al frontend la salida a medida que llega: la traza de razonamiento durante la inicialización y las respuestas en vivo. Se verifica si stream-json entrega el razonamiento completo, resumido o nada, según modelo y configuración.
+- [ ] Un proceso por paso de estudio, vivo durante todo el paso. Las tareas fuera de un paso (inicialización, rehacer planificación) corren cada una en un proceso propio que termina con la tarea; no hay proceso general (RN-03).
+- [x] Permite detener una respuesta en curso sin terminar el proceso del paso (CU-14 p.5 alt.). Verificado con el CLI real: `control_request` de tipo `interrupt`; el proceso sigue respondiendo.
+
+Paso 1 implementado en `src-tauri/src/agente/` con el patrón Adapter, para sumar otros agentes (agy, Codex, opencode) sin tocar el resto del backend. `mod.rs` define la interfaz común: `AdaptadorAgente::lanzar`, `Agente` (enviar, detener, terminar), `EventoAgente` y `TipoAgente`. `proceso.rs` es la base reutilizable para los CLI que hablan por stdin/stdout, y `claude_code.rs` es el adaptador de Claude Code. El proceso corre en su propio grupo y se termina con SIGTERM y, si hace falta, SIGKILL, para no dejar subprocesos huérfanos. La conversación nueva usa un ID elegido por la app (`--session-id`). Falta el paso 2: la política de procesos por paso y por tarea, y el descarte de la conversación si la inicialización falla.
+- [x] Reenvía al frontend la salida a medida que llega: la traza de razonamiento durante la inicialización y las respuestas en vivo. Verificado con Claude Code 2.1.346: el razonamiento llega **resumido** solo si se lanza con `--settings '{"showThinkingSummaries":true}'`; sin ese ajuste llega vacío. El resumen llega en inglés.
 - [ ] Se prueba si `--setting-sources` sin `user` oculta los plugins instalados por el Estudiante sin romper su login; si funciona, se pasa a SPK-05.
-- [ ] Detecta si el proceso termina con error y lo informa al frontend para ofrecer "Reintentar".
+- [x] Detecta si el proceso termina con error y lo informa al frontend para ofrecer "Reintentar" (`ErrorApp::SinSesion`, `Agente`, `NoEncontrado`).
 
 ### TEC-02 Capa de IPC entre el frontend y el backend
 **Prioridad:** Alta · **Estimación:** 3
@@ -448,7 +451,8 @@ Como Estudiante, quiero practicar un tema puntual sin seguir el orden del plan.
 Como Estudiante, quiero consultar dudas de teoría mientras estudio, basadas en mi material.
 
 - [ ] El panel Tutor aparece solo dentro de una unidad de estudio, no en Calendario (CU-14 pre.).
-- [ ] El mensaje va al proceso del paso en curso o, si no hay paso, al proceso general (CU-14 p.3, RN-03).
+- [ ] El chat se habilita solo con un paso de estudio en curso y el mensaje va al proceso de ese paso (CU-14 pre., p.3, RN-03).
+- [ ] Mientras llega la respuesta se muestra “Detener”, que la interrumpe y deja visible lo recibido (CU-14 p.5 alt.).
 - [ ] La respuesta se muestra a medida que llega, cita la fuente y cierra con una pregunta de chequeo (CU-14 p.4–6).
 - [ ] Un tema todavía no estudiado se explica igual, indicando en qué subtema está (CU-14 p.4 alt.).
 - [ ] La conversación es la misma de la unidad de estudio, retomada con `--resume` (RN-02).
@@ -456,7 +460,7 @@ Como Estudiante, quiero consultar dudas de teoría mientras estudio, basadas en 
 ### HU-33 Manejar errores y consultas fuera de alcance en el chat
 **CU:** CU-14 · **Prioridad:** Media · **Estimación:** 2 · **Depende de:** HU-32
 
-- [ ] Una consulta fuera del alcance de la app recibe un rechazo (CU-14 p.4 alt., RN-07).
+- [ ] Una consulta fuera de los contenidos de la sesión de estudio recibe un rechazo (CU-14 p.4 alt., RN-07).
 - [ ] Si el agente no responde, el mensaje queda como no enviado con "Reintentar" (CU-14 exc.).
 - [ ] Durante el examen final el panel está deshabilitado.
 
