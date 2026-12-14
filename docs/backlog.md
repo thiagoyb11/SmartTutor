@@ -143,7 +143,8 @@ Módulo implementado en `src-tauri/src/persistencia.rs`: es genérico y no conoc
 
 Modela el ciclo `next` de la máquina de estados v2 de `project-map.md`.
 
-- [ ] Estados INICIO, REPASO, ELEGIR_PASO, SUBTEMA (PRETEST, LECTURA, RECUERDO_LIBRE, QUIZ), REEXPLICACION, REVANCHA, DECISION_DEUDA, QUIZ_INTERMEDIO, EXAMEN_FINAL, CORRECCION, OFRECER_REPASO, RESUMEN y el estado global PAUSADO.
+- [ ] Estados INICIO, REPASO, ELEGIR_PASO, SUBTEMA (PRETEST, LECTURA, RECUERDO_LIBRE, QUIZ), REEXPLICACION, REVANCHA, DECISION_DEUDA, QUIZ_INTERMEDIO, EXAMEN_FINAL, CORRECCION, OFRECER_REPASO, REPASO_PEDIDO, RESUMEN y el estado global PAUSADO.
+- [ ] ELEGIR_PASO ejecuta primero los repasos pedidos desde el chat que estén pendientes, en orden y uno por `study:next`. Las operaciones del chat solo se aceptan si no hay un paso en curso (RN-14).
 - [ ] Las transiciones salen de un archivo de transiciones estático; el agente no las genera ni las modifica.
 - [ ] Las guardas (umbral, revancha 2/3, repasos vencidos > 0, tema completo, todo cerrado) las evalúa el backend con datos del motor.
 - [ ] Tests de transición para cada rama de ELEGIR_PASO y del subtema.
@@ -456,7 +457,8 @@ Como Estudiante, quiero practicar un tema puntual sin seguir el orden del plan.
 Como Estudiante, quiero consultar dudas de teoría mientras estudio, basadas en mi material.
 
 - [ ] El panel Tutor aparece solo dentro de una unidad de estudio, no en Calendario (CU-14 pre.).
-- [ ] El chat se habilita solo con un paso de estudio en curso y el mensaje va al proceso de ese paso (CU-14 pre., p.3, RN-03).
+- [ ] El chat está disponible siempre dentro de una unidad de estudio y corre en un proceso propio sobre una copia de la conversación (`--fork-session`), en paralelo al paso (CU-14 p.3, RN-03).
+- [ ] Lo que afecta el estudio llega al Sistema como una operación estandarizada; la primera es repasar un tema (RN-14).
 - [ ] Mientras llega la respuesta se muestra “Detener”, que la interrumpe y deja visible lo recibido (CU-14 p.5 alt.).
 - [ ] La respuesta se muestra a medida que llega, cita la fuente y cierra con una pregunta de chequeo (CU-14 p.4–6).
 - [ ] Un tema todavía no estudiado se explica igual, indicando en qué subtema está (CU-14 p.4 alt.).
@@ -465,7 +467,7 @@ Como Estudiante, quiero consultar dudas de teoría mientras estudio, basadas en 
 ### HU-33 Manejar errores y consultas fuera de alcance en el chat
 **CU:** CU-14 · **Prioridad:** Media · **Estimación:** 2 · **Depende de:** HU-32
 
-- [ ] Una consulta fuera de los contenidos de la sesión de estudio recibe un rechazo (CU-14 p.4 alt., RN-07).
+- [ ] Una consulta fuera de los contenidos de la unidad de estudio recibe un rechazo (CU-14 p.4 alt., RN-07).
 - [ ] Si el agente no responde, el mensaje queda como no enviado con "Reintentar" (CU-14 exc.).
 - [ ] Durante el examen final el panel está deshabilitado.
 
