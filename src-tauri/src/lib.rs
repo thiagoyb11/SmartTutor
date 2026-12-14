@@ -1,3 +1,5 @@
+pub mod persistencia;
+
 #[derive(serde::Serialize)]
 struct Pong {
     message: String,

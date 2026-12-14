@@ -123,8 +123,10 @@ Puerto de `scripts/study.py` de study-skills. El agente no lo llama (RN-01).
 **Prioridad:** Alta · **Estimación:** 5
 
 - [ ] El estado se guarda como JSON al **final** de cada estado, cuando ya se conoce la transición; nunca a mitad de un estado (RN-04).
-- [ ] La escritura es atómica: archivo temporal y rename.
+- [x] La escritura es atómica: archivo temporal y rename.
 - [ ] Si la app se cierra a mitad de un estado, al volver ese estado se repite completo (RN-05).
+
+Módulo implementado en `src-tauri/src/persistencia.rs`: es genérico y no conoce los estados. Lo llama la máquina de estados (TEC-06), que define la estructura del estado. El archivo es `<unidad>/.smarttutor/estado.json` y lleva un campo `version`. La copia se fuerza a disco antes del rename. Al cargar, una copia sobrante se borra, si no hay archivo se empieza en INICIO y un archivo corrupto o de una versión desconocida se conserva con otro nombre y también se empieza en INICIO. El primer y el tercer criterio se completan cuando TEC-06 llame al módulo.
 
 ### TEC-06 Máquina de estados de la sesión
 **Prioridad:** Alta · **Estimación:** 8 · **Depende de:** TEC-04, TEC-05

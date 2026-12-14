@@ -1,6 +1,8 @@
 # Learning Progress
 
 ## Pending decision
+Done: TEC-05 session state persistence module (2026-12-14). Learner: write to a copy, never touch the original directly; copy replaces original by rename; on restart the original is the reference. Learner delegated edge cases (rename timing, leftover copy, missing/corrupt file, fsync) to AI judgment, and then all objective technical choices (2026-12-14: "solo preguntame cosas subjetivas"). AI-decided standard options recorded in project-map.md (TEC-05). Implementation checkpoint confirmed and implemented 2026-12-14: src-tauri/src/persistencia.rs (generic guardar/cargar, 6 unit tests, tempfile dev-dep); cargo test 6/6, cargo check, npm run build OK. Criteria "save at end of each state" and "repeat state on restart" complete when TEC-06 calls the module. Not committed; Jira not updated.
+Introduced: atomic rename vs copy; atomic vs durable (fsync / F_FULLFSYNC) (AI explained).
 Decision: class diagram (single view, PNG) — learner request 2026-12-06. Stage: Build checkpoint, awaiting learner's approach (abstraction level, classes/responsibilities, relationships).
 Done 2026-12-05/06 (AI proposals delivered on request): CU diagram + 19 fichas, backlog + Jira, architecture diagram (docs/arquitectura/, drawn from confirmed 2026-12-04 design; open items shown, not decided).
 Parked: agent↔backend contract (awaiting reasoning on instruction location + quiz request/response); to resume after CU cards.
