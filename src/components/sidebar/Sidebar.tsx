@@ -17,7 +17,7 @@ const statusLabel: Record<SubtopicStatus, string> = {
   done: "aprobado", inProgress: "en curso", pending: "pendiente", debt: "aprobado con deuda",
 };
 
-export function Sidebar({ materias, view, activeLectura, pendingReviews, locked, onNavigate, onOpenLectura }: {
+export function Sidebar({ materias, view, activeLectura, pendingReviews, locked, onNavigate, onOpenLectura, onOpenSettings }: {
   materias: Materia[];
   view: ViewId;
   activeLectura: string | null;
@@ -26,6 +26,7 @@ export function Sidebar({ materias, view, activeLectura, pendingReviews, locked,
   locked: boolean;
   onNavigate: (view: ViewId) => void;
   onOpenLectura: (id: string) => void;
+  onOpenSettings: () => void;
 }) {
   return (
     <aside className="relative flex w-[272px] shrink-0 flex-col gap-1 border-r border-line bg-sidebar px-4 pb-4">
@@ -48,6 +49,14 @@ export function Sidebar({ materias, view, activeLectura, pendingReviews, locked,
           ))}
         </SidebarGroup>
       ))}
+
+      <div className="mt-auto pt-2">
+        <button onClick={onOpenSettings} aria-label="Configuración" title="Configuración"
+          aria-current={view === "settings" ? "page" : undefined}
+          className={`flex size-9 items-center justify-center rounded-[10px] ${view === "settings" ? "bg-surface text-ink shadow-pill" : "text-ink-muted hover:bg-white/50"}`}>
+          <Icon name="settings" size={19} />
+        </button>
+      </div>
 
       {locked && (
         <div className="absolute inset-x-0 top-12 bottom-0 flex items-center justify-center bg-sidebar/85 p-6 text-center text-[13px] text-ink-muted">

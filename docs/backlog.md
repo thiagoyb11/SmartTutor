@@ -171,11 +171,18 @@ Modela el ciclo `next` de la máquina de estados v2 de `project-map.md`.
 
 Como Estudiante, quiero que la app detecte mi Claude Code y mi sesión iniciada, para usar mi propia cuenta sin cargar credenciales.
 
-- [ ] Al primer inicio, la app busca el ejecutable en las rutas habituales (CU-03 p.2).
-- [ ] Si no lo encuentra, muestra "No se encontró Claude Code" con instrucciones y permite indicar la ruta (CU-03 p.2 alt.).
-- [ ] Una invocación de prueba verifica la sesión; sin sesión, pide iniciarla desde la terminal y ofrece "Reintentar" (CU-03 p.4 alt.).
-- [ ] La app nunca pide ni guarda credenciales.
-- [ ] La ruta válida queda guardada y se muestra "Agente listo: Claude Code".
+- [x] Al primer inicio, la app busca el ejecutable en las rutas habituales (CU-03 p.2).
+- [x] Si no lo encuentra, muestra "No se encontró Claude Code" con instrucciones y permite indicar la ruta (CU-03 p.2 alt.).
+- [x] Una invocación de prueba verifica la sesión; sin sesión, pide iniciarla desde la terminal y ofrece "Reintentar" (CU-03 p.4 alt.).
+- [x] La app nunca pide ni guarda credenciales.
+- [x] La ruta válida queda guardada y se muestra "Agente listo: Claude Code".
+
+> **Notas de implementación (2026-12-14):**
+> - Al abrir la app se ve una pantalla de carga con el logo animado y "Preparando entorno...". Mientras tanto se carga la configuración y se verifica el agente guardado. En el primer arranque, si encuentra Claude Code con la sesión iniciada, lo conecta solo.
+> - Configuración se abre con el engranaje abajo a la izquierda del Sidebar. Lista los agentes soportados en filas `[LOGO, NOMBRE … [CONECTAR]]`; ya conectado, la fila muestra `[modelo ▾] [DESCONECTAR]`. El modelo se pasa al agente con `--model`.
+> - La verificación usa `claude auth status --json` y solo lee `loggedIn`: no consume uso de la cuenta. La detección consulta la shell de login del usuario y después las rutas de instalación conocidas.
+> - Detectar y verificar son parte del adaptador (`AdaptadorAgente::detectar` y `verificar`), así cada agente futuro trae su propia forma de hacerlo.
+> - La configuración se guarda en `config.json`, en la carpeta de configuración de la app, con la escritura atómica de TEC-05. Contiene el agente, la ruta y el modelo; nunca credenciales.
 
 ### HU-02 Degradar sin agente
 **CU:** CU-03 · **Prioridad:** Alta · **Estimación:** 1 · **Depende de:** HU-01
@@ -183,6 +190,8 @@ Como Estudiante, quiero que la app detecte mi Claude Code y mi sesión iniciada,
 Como Estudiante, quiero poder seguir usando la app aunque el agente no esté disponible.
 
 - [ ] Sin agente, se deshabilitan las acciones que lo requieren; lectura, resumen y calendario siguen disponibles (CU-03 postcondición de fracaso).
+
+> **Avance (2026-12-14, con HU-01):** el chat y el quiz se ven en gris, con un modal chico que lleva a Configuración para conectar un proveedor (componente `RequiereAgente`). Lectura, Resumen y Calendario siguen disponibles. Falta aplicarlo a "Nueva unidad" cuando exista (HU-03).
 - [ ] No se verifica study-skills: `smart-tutor-skills` viene empaquetado con la app (SPK-11).
 
 ---

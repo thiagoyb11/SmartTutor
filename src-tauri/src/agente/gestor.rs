@@ -45,14 +45,20 @@ struct Activo {
 
 type Registro = Arc<Mutex<HashMap<String, Activo>>>;
 
+#[derive(Clone)]
+struct Conexion {
+    ejecutable: PathBuf,
+    modelo: Option<String>,
+}
+
 /// Administra los agentes activos de todas las unidades de estudio.
 pub struct GestorAgentes {
     adaptador: Box<dyn AdaptadorAgente>,
     /// Carpeta raíz de la app (`~/SmartTutor`): cada unidad es `raiz/<id>`.
     raiz: PathBuf,
     dir_skills: PathBuf,
-    /// Ruta del ejecutable del agente; la configura HU-01 al detectarlo.
-    ejecutable: RwLock<Option<PathBuf>>,
+    /// Agente conectado en Configuración (HU-01); `None` si no hay ninguno.
+    conexion: RwLock<Option<Conexion>>,
     activos: Registro,
     generaciones: AtomicU64,
 }
@@ -63,15 +69,21 @@ impl GestorAgentes {
             adaptador,
             raiz,
             dir_skills,
-            ejecutable: RwLock::new(None),
+            conexion: RwLock::new(None),
             activos: Arc::new(Mutex::new(HashMap::new())),
             generaciones: AtomicU64::new(0),
         }
     }
 
-    /// Define la ruta del ejecutable del agente.
-    pub fn configurar_ejecutable(&self, ruta: PathBuf) {
-        *self.ejecutable.write().unwrap() = Some(ruta);
+    /// Usa este ejecutable y modelo para los próximos agentes que se lancen.
+    /// Los agentes que ya están corriendo no cambian.
+    pub fn conectar(&self, ejecutable: PathBuf, modelo: Option<String>) {
+        *self.conexion.write().unwrap() = Some(Conexion { ejecutable, modelo });
+    }
+
+    /// Sin agente conectado, lanzar devuelve `NoEncontrado`.
+    pub fn desconectar(&self) {
+        *self.conexion.write().unwrap() = None;
     }
 
     /// Lanza la inicialización de la unidad con una conversación nueva y
@@ -149,8 +161,8 @@ impl GestorAgentes {
         emitir: Emisor,
     ) -> Result<(), ErrorApp> {
         validar_id(unidad)?;
-        let ejecutable = self
-            .ejecutable
+        let Conexion { ejecutable, modelo } = self
+            .conexion
             .read()
             .unwrap()
             .clone()
@@ -172,6 +184,7 @@ impl GestorAgentes {
             dir_unidad: self.raiz.join(unidad),
             dir_skills: self.dir_skills.clone(),
             sesion,
+            modelo,
         };
         let emitir = liberar_al_terminar(Arc::clone(&self.activos), unidad.to_string(), generacion, emitir);
 
@@ -245,7 +258,7 @@ mod tests {
             raiz.path().to_path_buf(),
             PathBuf::from("/recursos/smart-tutor-skills"),
         );
-        gestor.configurar_ejecutable(claude_falso(herramientas.path(), salida, "", 0));
+        gestor.conectar(claude_falso(herramientas.path(), salida, "", 0), None);
         Prueba { herramientas, raiz, gestor }
     }
 
@@ -352,7 +365,7 @@ mod tests {
         let raiz = tempfile::tempdir().unwrap();
         std::fs::create_dir(raiz.path().join("u1")).unwrap();
         let gestor = GestorAgentes::new(Box::new(ClaudeCode), raiz.path().to_path_buf(), PathBuf::from("/x"));
-        gestor.configurar_ejecutable(claude_falso(herramientas.path(), "", "se cayó", 1));
+        gestor.conectar(claude_falso(herramientas.path(), "", "se cayó", 1), None);
 
         let (emitir, mut rx) = canal();
         gestor.iniciar("u1", UsoAgente::Paso, "conv-1", emitir).unwrap();

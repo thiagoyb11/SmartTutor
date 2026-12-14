@@ -10,6 +10,14 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 export const commands = {
 	/** Command de prueba: verifica el camino front -> IPC -> Rust -> front. */
 	ping: (from: string, options?: InvokeOptions) => __TAURI_INVOKE<Pong>("ping", { from }, options),
+	/** Pantalla de carga: carga la configuración y verifica el agente. */
+	prepararEntorno: (options?: InvokeOptions) => typedError<EstadoAgentes_Serialize, ErrorApp>(__TAURI_INVOKE("preparar_entorno", undefined, options)),
+	/** Botón "Conectar" (o "Reintentar"). `ruta`: el ejecutable que eligió el Estudiante. */
+	conectarAgente: (tipo: TipoAgente, ruta: string | null, options?: InvokeOptions) => typedError<EstadoAgentes_Serialize, ErrorApp>(__TAURI_INVOKE("conectar_agente", { tipo, ruta }, options)),
+	/** Botón "Desconectar". */
+	desconectarAgente: (options?: InvokeOptions) => typedError<EstadoAgentes_Serialize, ErrorApp>(__TAURI_INVOKE("desconectar_agente", undefined, options)),
+	/** Selector de modelo. `modelo`: `null` para el predeterminado del agente. */
+	elegirModelo: (modelo: string | null, options?: InvokeOptions) => typedError<EstadoAgentes_Serialize, ErrorApp>(__TAURI_INVOKE("elegir_modelo", { modelo }, options)),
 };
 
 /** Built-in Tauri events */
@@ -49,6 +57,18 @@ export const tauriEvents = {
 };
 
 /* Types */
+export type AgenteConectado = AgenteConectado_Serialize | AgenteConectado_Deserialize;
+
+export type AgenteConectado_Deserialize = {
+	tipo: TipoAgente,
+	modelo?: string | null,
+};
+
+export type AgenteConectado_Serialize = {
+	tipo: TipoAgente,
+	modelo: string | null,
+};
+
 /**  Error que un command devuelve al frontend. */
 export type ErrorApp = 
 /**  Falla de lectura o escritura de archivos. */
@@ -65,8 +85,39 @@ export type ErrorApp =
 { tipo: "Ocupado" } | 
 /**  La unidad de estudio no tiene un agente activo. */
 { tipo: "SinAgente" } | 
+/**  El modelo elegido no es uno de los que acepta el agente. */
+{ tipo: "ModeloInvalido" } | 
 /**  El ID de la unidad de estudio no es un nombre de carpeta válido. */
 { tipo: "UnidadInvalida" };
+
+/**  Estado de los agentes que ve el frontend. */
+export type EstadoAgentes = EstadoAgentes_Serialize | EstadoAgentes_Deserialize;
+
+/**  Estado de los agentes que ve el frontend. */
+export type EstadoAgentes_Deserialize = {
+	/**  Agentes soportados, para la lista de Configuración. */
+	disponibles: InfoAgente[],
+	/**  Agente conectado y listo para usar. */
+	conectado?: AgenteConectado_Deserialize | null,
+	/**
+	 *  Agente guardado que no pasó la verificación al arrancar (por ejemplo,
+	 *  se cerró la sesión). Sigue guardado: "Reintentar" vuelve a conectarlo.
+	 */
+	problema?: ProblemaAgente | null,
+};
+
+/**  Estado de los agentes que ve el frontend. */
+export type EstadoAgentes_Serialize = {
+	/**  Agentes soportados, para la lista de Configuración. */
+	disponibles: InfoAgente[],
+	/**  Agente conectado y listo para usar. */
+	conectado: AgenteConectado_Serialize | null,
+	/**
+	 *  Agente guardado que no pasó la verificación al arrancar (por ejemplo,
+	 *  se cerró la sesión). Sigue guardado: "Reintentar" vuelve a conectarlo.
+	 */
+	problema: ProblemaAgente | null,
+};
 
 /**  Lo que el backend reenvía al frontend mientras el agente trabaja. */
 export type EventoAgente = 
@@ -97,12 +148,46 @@ export type EventoAgente =
 /**  El agente terminó. */
 { tipo: "Terminado" };
 
+/**  Datos de un agente para mostrarlo en Configuración. */
+export type InfoAgente = {
+	tipo: TipoAgente,
+	nombre: string,
+	/**  Instrucciones de instalación, para cuando no se encuentra (CU-03 p.2.1). */
+	instalacion: string,
+	/**  Modelos que se pueden elegir, además del predeterminado del agente. */
+	modelos: Modelo[],
+};
+
+/**  Un modelo que el agente acepta. */
+export type Modelo = {
+	/**  Lo que se le pasa al agente (en Claude Code, un alias de `--model`). */
+	id: string,
+	nombre: string,
+};
+
 export type Pong = {
 	message: string,
 	backend_version: string,
 };
 
+export type ProblemaAgente = {
+	tipo: TipoAgente,
+	error: ErrorApp,
+};
+
+/**  Agentes soportados. Sumar uno es agregar una variante y su adaptador. */
+export type TipoAgente = "ClaudeCode";
+
 /* Tauri Specta runtime */
+async function typedError<T, E>(result: Promise<T>): Promise<{ status: "ok"; data: T } | { status: "error"; error: E }> {
+    try {
+        return { status: "ok", data: await result };
+    } catch (e) {
+        if (e instanceof Error) throw e;
+        return { status: "error", error: e as any };
+    }
+}
+
 type EventEmit<T> = [T] extends [null] ? () => Promise<void> : (payload: T) => Promise<void>;
 
 type EventEmitTo<T> = [T] extends [null] ? (target: __TAURI_EVENT.EventTarget | string) => Promise<void> : (target: __TAURI_EVENT.EventTarget | string, payload: T) => Promise<void>;

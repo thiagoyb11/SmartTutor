@@ -1,4 +1,4 @@
-export type ViewId = "summary" | "reading" | "quiz" | "calendar";
+export type ViewId = "summary" | "reading" | "quiz" | "calendar" | "settings";
 
 /** Estado de un subtema, igual que en plan.md de study-skills. */
 export type SubtopicStatus = "done" | "inProgress" | "pending" | "debt";

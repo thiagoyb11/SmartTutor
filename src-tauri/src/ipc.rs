@@ -38,6 +38,9 @@ pub enum ErrorApp {
     /// La unidad de estudio no tiene un agente activo.
     #[error("la unidad de estudio no tiene un agente activo")]
     SinAgente,
+    /// El modelo elegido no es uno de los que acepta el agente.
+    #[error("modelo inválido para el agente")]
+    ModeloInvalido,
     /// El ID de la unidad de estudio no es un nombre de carpeta válido.
     #[error("ID de unidad de estudio inválido")]
     UnidadInvalida,
@@ -52,7 +55,13 @@ impl From<std::io::Error> for ErrorApp {
 /// Construye el builder con todos los commands y events de la app.
 pub fn builder() -> Builder<tauri::Wry> {
     Builder::<tauri::Wry>::new()
-        .commands(collect_commands![crate::ping])
+        .commands(collect_commands![
+            crate::ping,
+            crate::conexion::preparar_entorno,
+            crate::conexion::conectar_agente,
+            crate::conexion::desconectar_agente,
+            crate::conexion::elegir_modelo,
+        ])
         .events(collect_events![])
         .typ::<ErrorApp>()
         .typ::<crate::agente::EventoAgente>()

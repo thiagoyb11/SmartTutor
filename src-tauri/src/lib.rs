@@ -1,6 +1,7 @@
 use tauri::Manager;
 
 pub mod agente;
+pub mod conexion;
 pub mod ipc;
 pub mod persistencia;
 
@@ -28,6 +29,7 @@ pub fn run() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(builder.invoke_handler())
         .setup(move |app| {
             builder.mount_events(app)?;
@@ -37,6 +39,9 @@ pub fn run() {
             let dir_skills = app.path().resource_dir()?.join("smart-tutor-skills");
             let tipo = agente::TipoAgente::ClaudeCode;
             app.manage(agente::GestorAgentes::new(agente::adaptador(tipo), raiz, dir_skills));
+            // Configuración de la app (HU-01): agente conectado y modelo, sin credenciales.
+            let ruta_config = conexion::ruta_config(&app.path().app_config_dir()?);
+            app.manage(conexion::Conexiones::new(ruta_config));
             Ok(())
         })
         .build(tauri::generate_context!())

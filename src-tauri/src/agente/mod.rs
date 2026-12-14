@@ -14,12 +14,13 @@
 //! paso; RN-03) vive en otro módulo y usa solo esta interfaz.
 
 mod claude_code;
+mod deteccion;
 mod gestor;
 mod proceso;
 #[cfg(test)]
 mod prueba;
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
@@ -28,12 +29,42 @@ use specta::Type;
 use crate::ipc::ErrorApp;
 
 pub use claude_code::ClaudeCode;
+
+/// Claude Code falso para los tests de otros módulos: imprime `salida`.
+#[cfg(test)]
+pub(crate) fn claude_falso_para_tests(dir: &Path, salida: &str) -> PathBuf {
+    prueba::claude_falso(dir, salida, "", 0)
+}
 pub use gestor::{GestorAgentes, UsoAgente};
 
 /// Agentes soportados. Sumar uno es agregar una variante y su adaptador.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 pub enum TipoAgente {
     ClaudeCode,
+}
+
+impl TipoAgente {
+    /// Todos los agentes soportados, en el orden en que se listan en Configuración.
+    pub const TODOS: [TipoAgente; 1] = [TipoAgente::ClaudeCode];
+}
+
+/// Datos de un agente para mostrarlo en Configuración.
+#[derive(Debug, Clone, PartialEq, Serialize, Type)]
+pub struct InfoAgente {
+    pub tipo: TipoAgente,
+    pub nombre: String,
+    /// Instrucciones de instalación, para cuando no se encuentra (CU-03 p.2.1).
+    pub instalacion: String,
+    /// Modelos que se pueden elegir, además del predeterminado del agente.
+    pub modelos: Vec<Modelo>,
+}
+
+/// Un modelo que el agente acepta.
+#[derive(Debug, Clone, PartialEq, Serialize, Type)]
+pub struct Modelo {
+    /// Lo que se le pasa al agente (en Claude Code, un alias de `--model`).
+    pub id: String,
+    pub nombre: String,
 }
 
 /// Devuelve el adaptador del agente elegido.
@@ -46,8 +77,17 @@ pub fn adaptador(tipo: TipoAgente) -> Box<dyn AdaptadorAgente> {
 /// Recibe los eventos del agente (en la app, los reenvía por un `Channel`).
 pub type Emisor = Box<dyn Fn(EventoAgente) + Send + Sync + 'static>;
 
-/// Crea sesiones de un agente concreto.
+/// Detecta, verifica y crea sesiones de un agente concreto.
+#[async_trait]
 pub trait AdaptadorAgente: Send + Sync {
+    /// Nombre y modelos del agente.
+    fn info(&self) -> InfoAgente;
+    /// Busca el ejecutable del agente en la máquina (CU-03 p.2).
+    async fn detectar(&self) -> Option<PathBuf>;
+    /// Verifica que `ejecutable` sea el agente y tenga una sesión iniciada,
+    /// sin consumir uso de la cuenta (CU-03 p.3-4). La app nunca pide ni lee
+    /// credenciales.
+    async fn verificar(&self, ejecutable: &Path) -> Result<(), ErrorApp>;
     /// Lanza el agente. `emitir` recibe cada evento, desde una tarea de tokio.
     fn lanzar(&self, config: &ConfigLanzamiento, emitir: Emisor)
     -> Result<Box<dyn Agente>, ErrorApp>;
@@ -87,6 +127,8 @@ pub struct ConfigLanzamiento {
     /// (en Claude Code, el plugin `smart-tutor-skills`, SPK-11).
     pub dir_skills: PathBuf,
     pub sesion: Sesion,
+    /// Modelo elegido en Configuración; `None` usa el predeterminado del agente.
+    pub modelo: Option<String>,
 }
 
 /// Lo que el backend reenvía al frontend mientras el agente trabaja.

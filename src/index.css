@@ -45,3 +45,15 @@
 html, body, #root { height: 100%; }
 body { margin: 0; background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 button { cursor: pointer; }
+
+/* Logo animado de la pantalla de carga (HU-01). */
+.logo-animado .logo-birrete { transform-box: view-box; transform-origin: 256px 240px; animation: birrete-cae 0.9s cubic-bezier(.3,1.4,.5,1) both, birrete-flota 2.4s ease-in-out 1s infinite; }
+.logo-animado .logo-borla { transform-box: view-box; transform-origin: 420px 180px; animation: borla 2.4s ease-in-out 0.8s infinite; }
+.logo-animado .logo-globo { transform-box: view-box; transform-origin: 256px 371px; animation: globo-aparece 0.5s ease-out both; }
+.logo-animado .logo-punto { transform-box: fill-box; transform-origin: center; opacity: 0; animation: punto 1.2s ease-in-out infinite; }
+@keyframes birrete-cae { from { transform: translateY(-90px) rotate(-10deg); opacity: 0; } 60% { opacity: 1; } to { transform: none; opacity: 1; } }
+@keyframes birrete-flota { 0%, 100% { transform: none; } 50% { transform: translateY(-6px); } }
+@keyframes borla { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(6deg); } 75% { transform: rotate(-6deg); } }
+@keyframes globo-aparece { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes punto { 0%, 100% { opacity: .35; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .logo-animado * { animation: none !important; opacity: 1 !important; } }

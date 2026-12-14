@@ -16,7 +16,15 @@ SmartTutor: an app that acts as a shell around a coding agent, turning it into a
 - Long term: subscription-hosted model, cloud storage (10 GB), mobile apps.
 
 ## Language (learner, 2026-12-14)
-Agent reasoning may stay in English (shown as is in the init trace); the agent's final output must be in the language the student chooses. Where/how the language is chosen: not decided.
+Agent reasoning may stay in English (shown as is in the init trace); the agent's final output must be in the language the student chooses. Language is chosen in the app's Configuración; changing it changes every UI component and the language set in the skills' config. Not built initially: everything starts in Spanish (learner).
+
+## Agent setup UI (learner, 2026-12-14, HU-01)
+- First app open: splash with the logo and a loading animation more elaborate than a spinner, caption "Preparando entorno...".
+- Configuración shows a list of supported agents to connect; each row: [LOGO, NOMBRE <empty space> [CONECTAR]]. The model to use must also be selectable.
+- Agent not ready (learner): every section that needs an agent for interaction is greyed out, with a small centered modal asking the student to go to Configuración to connect a provider.
+- Model selector: once connected, in the same row: [LOGO, NOMBRE … [modelo ▾] [DESCONECTAR]] (AI proposal, learner accepted).
+- Configuración entry point: plain gear icon at the bottom left (learner).
+- Logo (learner chose option B, 2026-12-14): graduation cap resting on a chat bubble, blues #2563EB/#1D4ED8/#93C5FD. Designed in Figma (file "SmartTutor — Logo"), exported to `src/assets/logo.svg`. App icon (Tauri icons) derived from it: pending.
 
 ## Components
 (chosen by learner and confirmed at Design checkpoint 2026-12-04; not implemented)

@@ -1,0 +1,12 @@
+<svg width="400" height="400" viewBox="56 56 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>SmartTutor</title>
+  <g id="globo">
+    <path d="M170 215H342C371 215 394 238 394 267V319C394 348 371 371 342 371H223L165 408V371C138 368 118 346 118 319V267C118 238 141 215 170 215Z" fill="#93C5FD"/>
+  </g>
+  <g id="birrete">
+    <path d="M160 185H352V247C330 266 295 276 256 276C217 276 182 266 160 247V185Z" fill="#1D4ED8"/>
+    <path d="M420 180V249" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" stroke="#1D4ED8"/>
+    <path d="M256 104L442 174L256 244L70 174L256 104Z" fill="#2563EB"/>
+    <path d="M420 241C425 241 429 245 430 250L436 277H404L410 250C411 245 415 241 420 241Z" fill="#1D4ED8"/>
+  </g>
+</svg>
