@@ -1,7 +1,8 @@
+pub mod ipc;
 pub mod persistencia;
 
-#[derive(serde::Serialize)]
-struct Pong {
+#[derive(serde::Serialize, specta::Type)]
+pub struct Pong {
     message: String,
     backend_version: &'static str,
 }
@@ -17,9 +18,18 @@ fn ping(from: String) -> Pong {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let builder = ipc::builder();
+
+    #[cfg(debug_assertions)]
+    ipc::exportar_bindings(&builder);
+
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![ping])
+        .invoke_handler(builder.invoke_handler())
+        .setup(move |app| {
+            builder.mount_events(app)?;
+            Ok(())
+        })
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

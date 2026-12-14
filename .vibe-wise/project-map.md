@@ -35,7 +35,7 @@ Decided 2026-12-10 (learner): rename "materia" → "unidad de estudio" everywher
 Open: how new material enters (only via app or also files dropped into the folder); format of init questions to the backend.
 - Session state machine: agent generates the state machine definition as JSON (typed states: post-subtopic quiz, post-topic quiz, revancha, etc.); backend only reads it, executes transitions using guard conditions and transition events determined by each state's type, and persists the last position. Runtime-dependent states (e.g. revancha): when activated, backend requests the agent to modify the state machine JSON, then re-reads it. Stored per study folder (learner decision; file name/location unknown).
 - Frontend stack: React + Tailwind + Radix (learner decision); TypeScript, Vite, npm, src/api/ layer wrapping invoke (AI proposals, approved). Implemented as scaffold.
-- Front ↔ Rust: Tauri IPC — commands, channels, events (learner decision).
+- Front ↔ Rust: Tauri IPC — commands, channels, events (learner decision). TEC-02 (2026-12-14, AI-decided standard options): tauri-specta (=2.0.0-rc.30, versions pinned) generates src/api/bindings.ts from Rust commands/events (exported by `cargo test` and on debug start); fallible commands return Result<T, ErrorApp> (src-tauri/src/ipc.rs), exposed in TS as {status: ok|error} (ErrorHandlingMode::Result); streaming via Channel<T> command argument; state changes via tauri-specta typed events; components import only src/api/index.ts, never bindings.ts. Implemented.
 - Backend ↔ agent: stdin (stream-json input) / stdout (stream-json output) pipes; HTTP dropped (learner decision).
 
 ## Main Flow

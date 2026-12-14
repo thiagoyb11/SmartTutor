@@ -95,9 +95,11 @@ Lanzar y administrar `claude -p` desde el backend.
 ### TEC-02 Capa de IPC entre el frontend y el backend
 **Prioridad:** Alta · **Estimación:** 3
 
-- [ ] Los componentes acceden al backend solo a través de `src/api/`, sin llamar a `invoke` directamente (convención de `src/api/index.ts`).
-- [ ] Se usan commands para pedidos, channels para el streaming del agente y events para los cambios de estado.
+- [x] Los componentes acceden al backend solo a través de `src/api/`, sin llamar a `invoke` directamente (convención de `src/api/index.ts`).
+- [x] Se usan commands para pedidos, channels para el streaming del agente y events para los cambios de estado.
 - [ ] Los mocks de `src/mocks/studyData.ts` se reemplazan por datos del backend a medida que cada historia los necesita.
+
+Implementado con `tauri-specta`, con las versiones fijadas porque todavía está en RC. Genera `src/api/bindings.ts` a partir de los commands y events de Rust (`src-tauri/src/ipc.rs`). El archivo se regenera con `cargo test` y al arrancar en desarrollo. Los commands que pueden fallar devuelven `Result<T, ErrorApp>`, que en TS llega como `{ status: "ok" | "error" }`. Los componentes importan solo `src/api/index.ts`, nunca `bindings.ts`. El tercer criterio queda abierto: los mocks se reemplazan en cada historia.
 
 ### TEC-03 Lectura y escritura de los archivos de `study/`
 **Prioridad:** Alta · **Estimación:** 5
