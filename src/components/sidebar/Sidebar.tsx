@@ -7,7 +7,11 @@ import { SidebarItem } from "./SidebarItem";
 import { SidebarSearch } from "./SidebarSearch";
 import { SidebarSectionLabel } from "./SidebarSectionLabel";
 
-export function Sidebar({ unidades, unidadActiva, view, pendingReviews, locked, onNavigate, onOpenUnidad, onAgregarUnidad, onOpenSettings }: {
+export function Sidebar({ modo, onEntrar, onSalir, unidades, unidadActiva, view, pendingReviews, locked, onNavigate, onOpenUnidad, onAgregarUnidad, onOpenSettings }: {
+  /** Fija en su lugar, asomada encima del contenido u oculta (ver useBarraLateral). */
+  modo: "fija" | "asomada" | "oculta";
+  onEntrar: () => void;
+  onSalir: () => void;
   unidades: Unidad[];
   unidadActiva: string | null;
   view: ViewId;
@@ -20,9 +24,15 @@ export function Sidebar({ unidades, unidadActiva, view, pendingReviews, locked, 
   onOpenSettings: () => void;
 }) {
   return (
-    <aside className="relative flex w-[272px] shrink-0 flex-col gap-1 border-r border-line bg-sidebar px-4 pb-4">
-      {/* Zona para arrastrar la ventana; los semáforos de macOS se dibujan encima. */}
-      <div data-tauri-drag-region className="h-12 shrink-0" />
+    <aside inert={modo === "oculta"} aria-hidden={modo === "oculta"}
+      onMouseEnter={modo === "fija" ? undefined : onEntrar} onMouseLeave={modo === "fija" ? undefined : onSalir}
+      className={`flex w-[272px] flex-col gap-1 bg-sidebar px-4 pb-4 transition-transform duration-200 ease-out motion-reduce:transition-none ${modo === "fija"
+        ? "absolute inset-y-0 left-0 border-r border-line"
+        // Asomada u oculta: tarjeta flotante que entra desde la izquierda.
+        : `fixed top-0 bottom-2 left-2 z-40 overflow-hidden rounded-[14px] border border-line shadow-lg shadow-slate-300 ${modo === "asomada" ? "translate-x-0" : "-translate-x-[calc(100%+16px)]"}`}`}>
+      {/* Zona para arrastrar la ventana; los semáforos de macOS se dibujan encima.
+          Mide lo mismo que la TopBar (44 = 2 × 22, el centro de los semáforos). */}
+      <div data-tauri-drag-region className="h-11 shrink-0" />
       <SidebarSearch />
       <SidebarItem label="Hoy" icon="check" active={false} onClick={() => onNavigate("summary")}
         trailing={pendingReviews > 0 && <Badge variant="count" label={`${pendingReviews} repasos pendientes`}>{pendingReviews}</Badge>} />

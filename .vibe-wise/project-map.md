@@ -100,3 +100,4 @@ Scaffold implemented 2026-12-05 (Tauri 2 react-ts template + Tailwind v4 via @ta
 - Storage of progress, calendar, subjects
 - Guardrail mechanism
 - How study-skills is installed/bundled: decided 2026-12-08 (SPK-11, see Components)
+Sidebar toggle (learner, 2026-12-15, like Claude Desktop): click pins/unpins the sidebar (pinned → content resizes); hovering the button while hidden peeks the sidebar as a floating card over the content without resizing it, kept open while the cursor is over it. AI-decided (approved): button fixed next to the macOS traffic lights in both states, ⌘B with tooltip, 250 ms close delay, 200 ms transitions disabled by reduced motion, pinned state remembered (localStorage, default pinned), TopBar breadcrumb shifts right when hidden.

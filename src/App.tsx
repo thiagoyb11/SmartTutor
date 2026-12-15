@@ -5,7 +5,9 @@ import { PantallaCarga } from "./components/agente/PantallaCarga";
 import { ModalConectarProveedor, RequiereAgente } from "./components/agente/RequiereAgente";
 import { ChatPanel } from "./components/chat/ChatPanel";
 import { QuizView } from "./components/quiz/QuizView";
+import { BotonBarraLateral } from "./components/sidebar/BotonBarraLateral";
 import { Sidebar } from "./components/sidebar/Sidebar";
+import { useBarraLateral } from "./components/sidebar/useBarraLateral";
 import { TopBar } from "./components/topbar/TopBar";
 import { AgregarUnidadModal } from "./components/unidades/AgregarUnidadModal";
 import { CalendarioUnidades } from "./components/unidades/CalendarioUnidades";
@@ -26,6 +28,7 @@ export default function App() {
   /** Unidad cuya inicialización se muestra (CU-02); bloquea la navegación hasta que termina. */
   const [inicializando, setInicializando] = useState<string | null>(null);
   const [errorInicio, setErrorInicio] = useState<string | null>(null);
+  const barra = useBarraLateral();
 
   // Pantalla de carga: el backend verifica el agente (HU-01) y lee las unidades de estudio (HU-05).
   useEffect(() => {
@@ -59,13 +62,18 @@ export default function App() {
 
   return (
     <div className="flex h-full">
-      <Sidebar unidades={unidades} unidadActiva={unidadActiva} view={view} pendingReviews={pendingReviewsToday}
+      <BotonBarraLateral fija={barra.fija} onAlternar={barra.alternar} onEntrar={barra.entrar} onSalir={barra.salir} />
+      {/* Lugar de la barra fija: al ocultarla se achica a 0 y el contenido se agranda. */}
+      <div className={`relative shrink-0 transition-[width] duration-200 ease-out motion-reduce:transition-none ${barra.fija ? "w-[272px]" : "w-0"}`}>
+      <Sidebar modo={barra.fija ? "fija" : barra.asomada ? "asomada" : "oculta"} onEntrar={barra.entrar} onSalir={barra.salir}
+        unidades={unidades} unidadActiva={unidadActiva} view={view} pendingReviews={pendingReviewsToday}
         locked={enInicializacion ? "Navegación bloqueada mientras se arma el plan" : view === "quiz" ? "Navegación bloqueada durante el cuestionario" : null}
         onNavigate={setView} onOpenUnidad={abrirUnidad}
         onAgregarUnidad={() => setAgregando(true)} onOpenSettings={irAConfiguracion} />
+      </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar crumbs={crumbs} progress={unidad?.tiene_plan ? progress : null} reviews={unidad?.tiene_plan ? dailyReviews : null} />
+        <TopBar debajoDeLosBotones={!barra.fija} crumbs={crumbs} progress={unidad?.tiene_plan ? progress : null} reviews={unidad?.tiene_plan ? dailyReviews : null} />
         <div className="flex min-h-0 flex-1">
           <main className="min-w-0 flex-1 overflow-y-auto px-9 pt-8 pb-10">
             {view === "summary" && !unidad && <SinUnidades onAgregar={() => setAgregando(true)} />}
