@@ -31,7 +31,7 @@ export const commands = {
 	/** "Cancelar": termina el agente sin escribir el plan y descarta la conversación. */
 	cancelarInicializacion: (unidad: string, options?: InvokeOptions) => typedError<null, ErrorApp>(__TAURI_INVOKE("cancelar_inicializacion", { unidad }, options)),
 	/** Plan de la unidad, para el Resumen. */
-	leerPlan: (unidad: string, options?: InvokeOptions) => typedError<Plan, ErrorApp>(__TAURI_INVOKE("leer_plan", { unidad }, options)),
+	leerPlan: (unidad: string, options?: InvokeOptions) => typedError<Plan_Serialize, ErrorApp>(__TAURI_INVOKE("leer_plan", { unidad }, options)),
 };
 
 /** Events */
@@ -114,6 +114,36 @@ export type DatosUnidad_Serialize = {
 	fecha_examen: string | null,
 };
 
+/**
+ *  Las tres líneas de arriba del plan. Las escribe el motor (TEC-04); un plan
+ *  recién generado no las tiene.
+ */
+export type Encabezado = Encabezado_Serialize | Encabezado_Deserialize;
+
+/**
+ *  Las tres líneas de arriba del plan. Las escribe el motor (TEC-04); un plan
+ *  recién generado no las tiene.
+ */
+export type Encabezado_Deserialize = {
+	/**  Lo que va después de `Tiempo total estimado:`. */
+	tiempo_total?: string | null,
+	factor?: Factor | null,
+	/**  Lo que va después de `Progreso:`. */
+	progreso?: string | null,
+};
+
+/**
+ *  Las tres líneas de arriba del plan. Las escribe el motor (TEC-04); un plan
+ *  recién generado no las tiene.
+ */
+export type Encabezado_Serialize = {
+	/**  Lo que va después de `Tiempo total estimado:`. */
+	tiempo_total: string | null,
+	factor: Factor | null,
+	/**  Lo que va después de `Progreso:`. */
+	progreso: string | null,
+};
+
 /**  Error que un command devuelve al frontend. */
 export type ErrorApp = 
 /**  Falla de lectura o escritura de archivos. */
@@ -183,7 +213,12 @@ export type EstadoAgentes_Serialize = {
 };
 
 /**  Estado de un subtema: `[ ]`, `[~]`, `[x]` o `[!]`. */
-export type EstadoSubtema = "Pendiente" | "EnCurso" | "Aprobado" | "ConDeuda";
+export type EstadoSubtema = "Pendiente" | "EnCurso" | "Aprobado" | 
+/**  Aprobado con deuda: no llegó al umbral después de la revancha. */
+"ConDeuda";
+
+/**  Estado de un tema: `[pendiente]`, `[en curso]` o `[completo]`. */
+export type EstadoTema = "Pendiente" | "EnCurso" | "Completo";
 
 /**  Lo que el backend reenvía al frontend mientras el agente trabaja. */
 export type EventoAgente = 
@@ -227,6 +262,13 @@ export type EventoInicializacion_Deserialize = {
 export type EventoInicializacion_Serialize = {
 	unidad: string,
 	paso: PasoInicializacion_Serialize,
+};
+
+/**  `Factor de ritmo: 1,82 (inicial 1,67 · 4 mediciones)`. */
+export type Factor = {
+	actual: number | null,
+	inicial: number | null,
+	mediciones: number,
 };
 
 /**  Datos de un agente para mostrarlo en Configuración. */
@@ -275,12 +317,30 @@ export type PasoInicializacion_Serialize =
 /**  "No se pudo generar el plan" (CU-02 p.10 alt.), con el motivo. */
 { tipo: "Fallo"; datos: string };
 
-/**  Plan de estudio, como lo ve el frontend. */
-export type Plan = {
-	temas: Tema[],
-	/**  Minutos de lectura de todos los subtemas. */
+/**  Plan de estudio. */
+export type Plan = Plan_Serialize | Plan_Deserialize;
+
+/**  Plan de estudio. */
+export type Plan_Deserialize = {
+	encabezado: Encabezado_Deserialize,
+	temas: Tema_Deserialize[],
+	/**  `None` mientras el examen final esté pendiente. */
+	examen_final?: Registro | null,
+	/**  Minutos de lectura de todos los subtemas. Se calcula al leer. */
 	lectura_min: number,
-	/**  Tiempo total estimado con el factor inicial (ver [`Plan::calcular`]). */
+	/**  Tiempo total estimado con el factor inicial (ver [`Plan::calcular`]). Se calcula al leer. */
+	total_min: number,
+};
+
+/**  Plan de estudio. */
+export type Plan_Serialize = {
+	encabezado: Encabezado_Serialize,
+	temas: Tema_Serialize[],
+	/**  `None` mientras el examen final esté pendiente. */
+	examen_final: Registro | null,
+	/**  Minutos de lectura de todos los subtemas. Se calcula al leer. */
+	lectura_min: number,
+	/**  Tiempo total estimado con el factor inicial (ver [`Plan::calcular`]). Se calcula al leer. */
 	total_min: number,
 };
 
@@ -317,10 +377,44 @@ export type ProblemaAgente = {
 	error: ErrorApp,
 };
 
+/**
+ *  Un resultado con fecha: `2026-12-01 · 10/12 (83%)`. Lo usan el quiz
+ *  intermedio de cada tema y el examen final.
+ */
+export type Registro = {
+	fecha: string,
+	resultado: string,
+};
+
 /**  Respuesta del Estudiante a una pregunta. */
 export type RespuestaInicio = {
 	pregunta: string,
 	respuesta: string,
+};
+
+/**  `Resultado: pretest 1/3 · quiz 5/5 (100%) · 2026-11-30 · tiempo 26 min (est. 22) · r = 2,17`. */
+export type Resultado = Resultado_Serialize | Resultado_Deserialize;
+
+/**  `Resultado: pretest 1/3 · quiz 5/5 (100%) · 2026-11-30 · tiempo 26 min (est. 22) · r = 2,17`. */
+export type Resultado_Deserialize = {
+	/**  Por ejemplo, `1/3`. */
+	pretest?: string | null,
+	/**  Por ejemplo, `5/5 (100%)` o `3/5 (60%) · revancha 2/3`. */
+	quiz?: string | null,
+	fecha: string,
+	/**  `None`: `tiempo no medido` (la medición se descartó). */
+	tiempo?: TiempoMedido | null,
+};
+
+/**  `Resultado: pretest 1/3 · quiz 5/5 (100%) · 2026-11-30 · tiempo 26 min (est. 22) · r = 2,17`. */
+export type Resultado_Serialize = {
+	/**  Por ejemplo, `1/3`. */
+	pretest: string | null,
+	/**  Por ejemplo, `5/5 (100%)` o `3/5 (60%) · revancha 2/3`. */
+	quiz: string | null,
+	fecha: string,
+	/**  `None`: `tiempo no medido` (la medición se descartó). */
+	tiempo: TiempoMedido | null,
 };
 
 /**  Resultado de revisar lo que se soltó. */
@@ -330,22 +424,73 @@ export type RevisionMaterial = {
 	rechazados: ArchivoMaterial[],
 };
 
-export type Subtema = {
+export type Subtema = Subtema_Serialize | Subtema_Deserialize;
+
+export type Subtema_Deserialize = {
 	/**  Por ejemplo, `1.2`. */
 	id: string,
 	titulo: string,
 	/**  Minutos de lectura estimados. */
 	minutos: number,
+	estado: EstadoSubtema,
 	fuente: string,
 	puntos_clave: string[],
-	estado: EstadoSubtema,
+	/**  Ruta de la lectura generada, si ya existe. */
+	lectura?: string | null,
+	/**  Inicio del reloj, `AAAA-MM-DD HH:MM`. */
+	inicio?: string | null,
+	/**  Inicio de la pausa en curso, `AAAA-MM-DD HH:MM`. */
+	pausa?: string | null,
+	/**  Minutos que estuvo en pausa. */
+	pausado_min?: number | null,
+	resultado?: Resultado_Deserialize | null,
 };
 
-export type Tema = {
+export type Subtema_Serialize = {
+	/**  Por ejemplo, `1.2`. */
+	id: string,
+	titulo: string,
+	/**  Minutos de lectura estimados. */
+	minutos: number,
+	estado: EstadoSubtema,
+	fuente: string,
+	puntos_clave: string[],
+	/**  Ruta de la lectura generada, si ya existe. */
+	lectura: string | null,
+	/**  Inicio del reloj, `AAAA-MM-DD HH:MM`. */
+	inicio: string | null,
+	/**  Inicio de la pausa en curso, `AAAA-MM-DD HH:MM`. */
+	pausa: string | null,
+	/**  Minutos que estuvo en pausa. */
+	pausado_min: number | null,
+	resultado: Resultado_Serialize | null,
+};
+
+export type Tema = Tema_Serialize | Tema_Deserialize;
+
+export type Tema_Deserialize = {
 	/**  Por ejemplo, `T1`. */
 	id: string,
 	titulo: string,
-	subtemas: Subtema[],
+	estado: EstadoTema,
+	quiz_intermedio?: Registro | null,
+	subtemas: Subtema_Deserialize[],
+};
+
+export type Tema_Serialize = {
+	/**  Por ejemplo, `T1`. */
+	id: string,
+	titulo: string,
+	estado: EstadoTema,
+	quiz_intermedio: Registro | null,
+	subtemas: Subtema_Serialize[],
+};
+
+/**  `tiempo 26 min (est. 22) · r = 2,17`. */
+export type TiempoMedido = {
+	minutos: number,
+	estimado: number,
+	r: number | null,
 };
 
 /**  Agentes soportados. Sumar uno es agregar una variante y su adaptador. */

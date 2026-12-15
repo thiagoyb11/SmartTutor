@@ -112,9 +112,11 @@ Implementado con `tauri-specta`, con las versiones fijadas porque todavía está
 ### TEC-03 Lectura y escritura de los archivos de `study/`
 **Prioridad:** Alta · **Estimación:** 5
 
-- [ ] Lee y escribe `config.md`, `plan.md`, `reviews.md` y `log.md` con el formato de study-skills, para que las carpetas sigan siendo compatibles.
-- [ ] Interpreta los estados de subtema `[ ]`, `[~]`, `[x]` y `[!]`, y los resultados y tiempos anotados en `plan.md`.
-- [ ] Ante un conflicto con el JSON de estado, gana el JSON (RN-06).
+- [x] Lee y escribe `config.md`, `plan.md`, `reviews.md` y `log.md` con el formato de study-skills, para que las carpetas sigan siendo compatibles. Se mantiene Markdown y no JSON porque gasta menos tokens del agente (decisión del Estudiante, 2026-12-15).
+- [x] Interpreta los estados de subtema `[ ]`, `[~]`, `[x]` y `[!]`, y los resultados y tiempos anotados en `plan.md`.
+- [x] Los archivos los escriben solo el agente y la app: se leen enteros, se validan estricto y se reescriben enteros en el formato canónico, con escritura atómica. No se vigila la carpeta ni se guardan copias de respaldo (decisión del Estudiante, 2026-12-15).
+- [x] Después de cada paso de `study:next`, la app relee y valida los cuatro archivos; cada error dice archivo, línea y qué está mal (decisión del Estudiante, 2026-12-15). Qué hacer si falla (un reintento del agente y después avisar) se implementa en HU-10.
+- [ ] Ante un conflicto con el JSON de estado, gana el JSON (RN-06). Pasa a TEC-06: el JSON de estado de la sesión todavía no existe.
 
 ### TEC-04 Motor de estudio en Rust
 **Prioridad:** Alta · **Estimación:** 13 · **Depende de:** TEC-03

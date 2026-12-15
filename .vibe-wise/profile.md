@@ -19,7 +19,7 @@ Capability goal: Not specified
 
 ## Preferences
 Checkpoint frequency: Normal
-Question style: Open-ended
+Question style: Open-ended, in plain chat. No interactive question dialogs (AskUserQuestion) for checkpoints or decisions: learner asked to talk instead (2026-12-15).
 Question focus: Only subjective decisions (product, UX, priorities, preferences). Technical questions with an established industry-standard answer are not asked: AI picks the objectively best standard option and records it as a design decision (stated 2026-12-14). Also delegates low-probability edge cases to AI.
 Implementation style: AI writes code
 

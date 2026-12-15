@@ -65,18 +65,23 @@ fn ruta_estado(dir_unidad: &Path) -> PathBuf {
 /// Guarda `valor` en `ruta` con escritura atómica. Lo usan el estado de cada
 /// unidad y la configuración de la app.
 pub fn guardar_archivo<T: Serialize>(ruta: &Path, valor: &T) -> io::Result<()> {
-    let carpeta = carpeta_de(ruta)?;
-    fs::create_dir_all(carpeta)?;
-
     let sobre = SobreEscritura {
         version: VERSION_FORMATO,
         datos: valor,
     };
     let json = serde_json::to_vec_pretty(&sobre).map_err(io::Error::other)?;
+    escribir_atomico(ruta, &json)
+}
+
+/// Reemplaza el contenido de `ruta` con escritura atómica: copia, fsync y rename.
+/// Lo usan [`guardar_archivo`] y los archivos de `study/` (TEC-03).
+pub fn escribir_atomico(ruta: &Path, contenido: &[u8]) -> io::Result<()> {
+    let carpeta = carpeta_de(ruta)?;
+    fs::create_dir_all(carpeta)?;
 
     let copia = ruta_copia(ruta);
     let mut archivo = File::create(&copia)?;
-    archivo.write_all(&json)?;
+    archivo.write_all(contenido)?;
     // En macOS, sync_all usa F_FULLFSYNC: los datos llegan al disco, no solo al caché.
     archivo.sync_all()?;
     drop(archivo);

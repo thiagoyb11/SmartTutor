@@ -3,7 +3,7 @@
 //! Lanza una instancia propia del agente con una conversación nueva y la skill
 //! `smart-tutor-skills:init`. Le reenvía al frontend el razonamiento y las
 //! preguntas que el agente no pudo responder con el material. Cuando el agente
-//! termina, valida `study/plan.md`: si está bien, guarda la conversación en los
+//! termina, valida los cuatro archivos de `study/` (TEC-03): si están bien, guarda la conversación en los
 //! metadatos de la unidad; si no (o si se cancela), borra `study/` y la
 //! conversación queda descartada porque su ID no se guarda nunca.
 
@@ -20,7 +20,7 @@ use tauri_specta::Event;
 
 use crate::agente::{EventoAgente, GestorAgentes};
 use crate::ipc::ErrorApp;
-use crate::plan::{self, Plan};
+use crate::study::{self, plan::{self, Plan}};
 use crate::unidades::{Unidad, Unidades};
 
 /// Bloque con el que la skill `init` pide datos al Estudiante.
@@ -107,17 +107,10 @@ fn cerrar(texto: &str, dir_unidad: &Path) -> Cierre {
             Err(e) => Cierre::Fallo(format!("las preguntas del agente no tienen el formato esperado: {e}")),
         };
     }
-    let study = dir_unidad.join("study");
-    let plan = match fs::read_to_string(study.join("plan.md")) {
-        Ok(t) => t,
-        Err(_) => return Cierre::Fallo("el agente no escribió study/plan.md".into()),
-    };
-    match plan::leer_plan(&plan) {
-        Ok(p) => {
-            let fecha = fs::read_to_string(study.join("config.md")).ok().and_then(|c| plan::fecha_examen(&c));
-            Cierre::Plan(p, fecha)
-        }
-        Err(e) => Cierre::Fallo(e),
+    // Validación de fin de paso (TEC-03): los cuatro archivos de study/.
+    match study::leer(dir_unidad) {
+        Ok(s) => Cierre::Plan(s.plan, s.config.examen.fecha),
+        Err(errores) => Cierre::Fallo(study::describir(&errores)),
     }
 }
 
@@ -266,15 +259,16 @@ pub async fn cancelar_inicializacion(
 /// Plan de la unidad, para el Resumen.
 #[tauri::command]
 pub fn leer_plan(unidades: tauri::State<'_, Unidades>, unidad: String) -> Result<Plan, ErrorApp> {
-    let texto = fs::read_to_string(unidades.carpeta(&unidad)?.join("study").join("plan.md"))?;
-    plan::leer_plan(&texto).map_err(|mensaje| ErrorApp::PlanInvalido { mensaje })
+    let texto = fs::read_to_string(study::carpeta(&unidades.carpeta(&unidad)?).join(study::PLAN))?;
+    plan::leer_plan(&texto).map_err(|e| ErrorApp::PlanInvalido { mensaje: e.to_string() })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    const PLAN: &str = "# Plan\n\n## T1. Procesos — [pendiente]\n\n- [ ] 1.1 Qué es (~12 min)\n  - Fuente: `a.pdf` p. 1–6\n  - Puntos clave: uno; dos; tres\n";
+    const PLAN: &str = "# Plan\n\n## T1. Procesos — [pendiente]\nQuiz intermedio: —\n\n- [ ] 1.1 Qué es (~12 min)\n  - Fuente: `a.pdf` p. 1–6\n  - Puntos clave: uno; dos; tres\n\n## Examen final\nEstado: pendiente\n";
+    const CONFIG: &str = "# SO — Parcial\n\n## Examen\n- Fecha: 2027-03-15\n- Formato: —\n- Cantidad de preguntas y duración: —\n- Escala: —\n- Umbral para avanzar: 80%\n\n## Temas (peso en el examen)\n- T1 Procesos: alto\n";
 
     #[test]
     fn interpreta_las_preguntas_del_agente() {
@@ -304,7 +298,11 @@ mod tests {
         assert!(matches!(cerrar("Plan listo.", dir.path()), Cierre::Fallo(m) if m.contains("no tiene temas")));
 
         fs::write(study.join("plan.md"), PLAN).unwrap();
-        fs::write(study.join("config.md"), "## Examen\n- Fecha: 2027-03-15\n").unwrap();
+        fs::write(study.join("config.md"), CONFIG).unwrap();
+        // Sin reviews.md ni log.md el paso no cierra: se validan los cuatro archivos.
+        assert!(matches!(cerrar("Plan listo.", dir.path()), Cierre::Fallo(m) if m.contains("study/reviews.md, falta el archivo")));
+        fs::write(study.join("reviews.md"), crate::study::reviews::escribir_reviews(&Default::default())).unwrap();
+        fs::write(study.join("log.md"), crate::study::log::escribir_log(&[])).unwrap();
         let Cierre::Plan(plan, fecha) = cerrar("Plan listo.", dir.path()) else { panic!() };
         assert_eq!(plan.temas.len(), 1);
         assert_eq!(fecha.as_deref(), Some("2027-03-15"));

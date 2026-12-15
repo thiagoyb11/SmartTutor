@@ -5,7 +5,7 @@ pub mod conexion;
 pub mod inicializacion;
 pub mod ipc;
 pub mod persistencia;
-pub mod plan;
+pub mod study;
 pub mod unidades;
 
 #[derive(serde::Serialize, specta::Type)]
