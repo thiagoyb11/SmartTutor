@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Unidad } from "../../api";
 import type { CalendarEntry } from "../../types";
 import { CalendarView } from "../views/CalendarView";
@@ -9,6 +9,8 @@ const nombresMes = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Juli
 export function CalendarioUnidades({ unidades }: { unidades: Unidad[] }) {
   const hoy = new Date();
   const [mes, setMes] = useState({ anio: hoy.getFullYear(), mes: hoy.getMonth() });
+  const [direccion, setDireccion] = useState<1 | -1>(1);
+  const contenedor = useRef<HTMLDivElement>(null);
   const primero = new Date(mes.anio, mes.mes, 1);
   const prefijo = `${mes.anio}-${String(mes.mes + 1).padStart(2, "0")}-`;
   // Varias unidades pueden rendir el mismo día.
@@ -20,14 +22,44 @@ export function CalendarioUnidades({ unidades }: { unidades: Unidad[] }) {
   }
   const entries: CalendarEntry[] = [...porDia].map(([day, nombres]) => ({ day, exam: nombres.join(" · ") }));
   const esEsteMes = mes.anio === hoy.getFullYear() && mes.mes === hoy.getMonth();
-  const mover = (d: number) => {
-    const f = new Date(mes.anio, mes.mes + d, 1);
-    setMes({ anio: f.getFullYear(), mes: f.getMonth() });
+  const mover = (d: 1 | -1) => {
+    setDireccion(d);
+    setMes((m) => {
+      const f = new Date(m.anio, m.mes + d, 1);
+      return { anio: f.getFullYear(), mes: f.getMonth() };
+    });
   };
+  const moverRef = useRef(mover);
+  moverRef.current = mover;
+
+  // Deslizar con dos dedos hacia los costados cambia de mes, como pasar de escritorio en Mac:
+  // un cambio por gesto, que termina cuando dejan de llegar eventos de la rueda.
+  useEffect(() => {
+    const el = contenedor.current;
+    if (!el) return;
+    let acumulado = 0;
+    let usado = false;
+    let fin: number | undefined;
+    const rueda = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      window.clearTimeout(fin);
+      fin = window.setTimeout(() => { acumulado = 0; usado = false; }, 180);
+      if (usado) return;
+      acumulado += e.deltaX;
+      if (Math.abs(acumulado) > 60) {
+        usado = true;
+        moverRef.current(acumulado > 0 ? 1 : -1);
+      }
+    };
+    el.addEventListener("wheel", rueda, { passive: false });
+    return () => { el.removeEventListener("wheel", rueda); window.clearTimeout(fin); };
+  }, []);
   const boton = "flex size-8 items-center justify-center rounded-[8px] text-ink-muted hover:bg-control";
 
   return (
-    <CalendarView
+    <div ref={contenedor}>
+    <CalendarView direccion={direccion}
         nav={<span className="flex gap-1">
           <button className={boton} aria-label="Mes anterior" onClick={() => mover(-1)}>‹</button>
           <button className={boton} aria-label="Mes siguiente" onClick={() => mover(1)}>›</button>
@@ -36,5 +68,6 @@ export function CalendarioUnidades({ unidades }: { unidades: Unidad[] }) {
         days={new Date(mes.anio, mes.mes + 1, 0).getDate()}
         today={esEsteMes ? hoy.getDate() : 0}
         entries={entries} />
+    </div>
   );
 }

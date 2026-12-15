@@ -43,6 +43,10 @@
 }
 
 html, body, #root { height: 100%; }
+/* Es una app, no una página: la ventana nunca se desplaza ni rebota (ni vertical ni horizontal).
+   Solo se desplazan las áreas propias (vista central, chat, listas), y sin arrastrar a la ventana. */
+html, body, #root { overflow: hidden; overscroll-behavior: none; }
+* { overscroll-behavior: contain; }
 body { margin: 0; background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 button { cursor: pointer; }
 
