@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { aparecer } from "../ui/animacion";
+import { ModalMorph } from "../ui/Morph";
 import {
   crearUnidad, elegirArchivosMaterial, escucharArchivosSoltados, revisarMaterial,
   type ArchivoMaterial, type ErrorApp, type TipoUnidad, type Unidad,
@@ -32,7 +35,9 @@ function mensaje(error: ErrorApp): string {
 }
 
 /** Formulario de CU-01: nombre, tipo, fecha del examen y material. */
-export function AgregarUnidadModal({ nombresUsados, onCerrar, onCreada }: {
+export function AgregarUnidadModal({ origen, nombresUsados, onCerrar, onCreada }: {
+  /** Botón del que sale el modal (morph, TEC-09). */
+  origen: string;
   /** Nombres de las unidades existentes, para avisar antes de enviar (HU-04). */
   nombresUsados: string[];
   onCerrar: () => void;
@@ -76,12 +81,6 @@ export function AgregarUnidadModal({ nombresUsados, onCerrar, onCreada }: {
     return () => { activo = false; dejar?.(); };
   }, [pendiente]);
 
-  useEffect(() => {
-    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape" && !cargando) onCerrar(); };
-    window.addEventListener("keydown", tecla);
-    return () => window.removeEventListener("keydown", tecla);
-  }, [cargando, onCerrar]);
-
   async function cargar() {
     setCargando(true);
     setError(null);
@@ -92,9 +91,8 @@ export function AgregarUnidadModal({ nombresUsados, onCerrar, onCreada }: {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/30 p-6" onMouseDown={(e) => { if (e.target === e.currentTarget && !cargando) onCerrar(); }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="agregar-unidad"
-        className="flex max-h-full w-[520px] flex-col gap-4 overflow-y-auto rounded-panel bg-surface p-6 shadow-card">
+    <ModalMorph origen={origen} onCerrar={onCerrar} cerrable={!cargando} etiqueta="agregar-unidad" className="w-[520px]">
+      <div className="flex flex-col gap-4 p-6">
         <h2 id="agregar-unidad" className="text-[19px] font-bold">Agregar unidad de estudio</h2>
 
         <label className="flex flex-col gap-1.5 text-[13px] font-medium text-ink-soft">
@@ -130,8 +128,9 @@ export function AgregarUnidadModal({ nombresUsados, onCerrar, onCreada }: {
             <p className="text-[12px] text-ink-faint">PDF, PPTX, Keynote, DOCX, Markdown, LaTeX, TXT, notebooks y código</p>
           </div>
 
+          <AnimatePresence initial={false}>
           {pendiente && (
-            <div role="alert" className="flex flex-col gap-2 rounded-[10px] bg-notice-bg px-3.5 py-3 text-[13px] text-notice-ink">
+            <motion.div key="rechazados" {...aparecer} role="alert" className="flex flex-col gap-2 rounded-[10px] bg-notice-bg px-3.5 py-3 text-[13px] text-notice-ink">
               <p className="font-medium">Estos archivos no son material de estudio:</p>
               <ul className="max-h-28 list-disc overflow-y-auto pl-5">
                 {pendiente.rechazados.map((a) => <li key={a.origen} className="break-all">{a.destino}</li>)}
@@ -142,23 +141,24 @@ export function AgregarUnidadModal({ nombresUsados, onCerrar, onCreada }: {
                 <button className="h-8 rounded-[8px] border border-line bg-surface px-3 font-medium text-ink-soft"
                   onClick={() => setPendiente(null)}>Volver</button>
               </div>
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
 
           {archivos.length > 0 && (
             <ul className="flex max-h-40 flex-col divide-y divide-line overflow-y-auto rounded-[10px] border border-line">
               {archivos.map((a) => (
-                <li key={a.origen} className="flex items-center gap-2 px-3 py-1.5 text-[13px]">
+                <motion.li key={a.origen} {...aparecer} className="flex items-center gap-2 px-3 py-1.5 text-[13px]">
                   <span className="flex-1 truncate" title={a.origen}>{a.destino}</span>
                   <button aria-label={`Quitar ${a.destino}`} className="text-ink-faint hover:text-alert"
                     onClick={() => setArchivos(archivos.filter((x) => x.origen !== a.origen))}>✕</button>
-                </li>
+                </motion.li>
               ))}
             </ul>
           )}
         </div>
 
-        {error && <p role="alert" className="rounded-[10px] bg-alert-bg px-3.5 py-2.5 text-[13px] text-alert">{mensaje(error)}</p>}
+        {error && <motion.p {...aparecer} role="alert" className="rounded-[10px] bg-alert-bg px-3.5 py-2.5 text-[13px] text-alert">{mensaje(error)}</motion.p>}
 
         <div className="flex justify-end gap-2 pt-1">
           <button onClick={onCerrar} disabled={cargando}
@@ -169,6 +169,6 @@ export function AgregarUnidadModal({ nombresUsados, onCerrar, onCreada }: {
           </button>
         </div>
       </div>
-    </div>
+    </ModalMorph>
   );
 }

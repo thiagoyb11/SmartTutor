@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { aparecer, resorte } from "./components/ui/animacion";
 import { listarUnidades, prepararEntorno, type EstadoAgentes, type Unidad } from "./api";
 import { ConfiguracionView } from "./components/agente/ConfiguracionView";
 import { PantallaCarga } from "./components/agente/PantallaCarga";
@@ -24,7 +26,8 @@ export default function App() {
   const [agentes, setAgentes] = useState<EstadoAgentes | null>(null);
   const [unidades, setUnidades] = useState<Unidad[]>([]);
   const [unidadActiva, setUnidadActiva] = useState<string | null>(null);
-  const [agregando, setAgregando] = useState(false);
+  /** Modal abierto y el botón del que sale (morph, TEC-09). Sin agente, "+" abre "Conectá un proveedor". */
+  const [modal, setModal] = useState<{ tipo: "agregar" | "conectar"; origen: string } | null>(null);
   /** Unidad cuya inicialización se muestra (CU-02); bloquea la navegación hasta que termina. */
   const [inicializando, setInicializando] = useState<string | null>(null);
   const [errorInicio, setErrorInicio] = useState<string | null>(null);
@@ -46,7 +49,9 @@ export default function App() {
   if (!agentes) return <PantallaCarga />;
 
   const conectado = agentes.conectado != null;
-  const irAConfiguracion = () => { setAgregando(false); setView("settings"); };
+  const irAConfiguracion = () => { setModal(null); setView("settings"); };
+  const abrirAgregar = (origen: string) => setModal({ tipo: conectado ? "agregar" : "conectar", origen });
+  const cerrarModal = () => setModal(null);
   const abrirUnidad = (id: string) => { setUnidadActiva(id); setView("summary"); };
 
   const unidad = unidades.find((u) => u.id === unidadActiva) ?? null;
@@ -61,22 +66,25 @@ export default function App() {
     : ["Inicio"];
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="flex h-full">
       <BotonBarraLateral fija={barra.fija} onAlternar={barra.alternar} onEntrar={barra.entrar} onSalir={barra.salir} />
       {/* Lugar de la barra fija: al ocultarla se achica a 0 y el contenido se agranda. */}
-      <div className={`relative shrink-0 transition-[width] duration-200 ease-out motion-reduce:transition-none ${barra.fija ? "w-[272px]" : "w-0"}`}>
+      <motion.div className="relative shrink-0" initial={false} animate={{ width: barra.fija ? 272 : 0 }} transition={resorte}>
       <Sidebar modo={barra.fija ? "fija" : barra.asomada ? "asomada" : "oculta"} onEntrar={barra.entrar} onSalir={barra.salir}
         unidades={unidades} unidadActiva={unidadActiva} view={view} pendingReviews={pendingReviewsToday}
         locked={enInicializacion ? "Navegación bloqueada mientras se arma el plan" : view === "quiz" ? "Navegación bloqueada durante el cuestionario" : null}
         onNavigate={setView} onOpenUnidad={abrirUnidad}
-        onAgregarUnidad={() => setAgregando(true)} onOpenSettings={irAConfiguracion} />
-      </div>
+        onAgregarUnidad={abrirAgregar} origenModal={modal?.origen ?? null} onOpenSettings={irAConfiguracion} />
+      </motion.div>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar debajoDeLosBotones={!barra.fija} crumbs={crumbs} progress={unidad?.tiene_plan ? progress : null} reviews={unidad?.tiene_plan ? dailyReviews : null} />
         <div className="flex min-h-0 flex-1">
           <main className="min-w-0 flex-1 overflow-y-auto px-9 pt-8 pb-10">
-            {view === "summary" && !unidad && <SinUnidades onAgregar={() => setAgregando(true)} />}
+            {/* Cada vista o unidad nueva entra con un fundido (TEC-09). */}
+            <motion.div key={`${view}-${unidadActiva}-${enInicializacion}`} {...aparecer} className="h-full">
+            {view === "summary" && !unidad && <SinUnidades onAgregar={abrirAgregar} origenModal={modal?.origen ?? null} />}
             {view === "summary" && unidad && enInicializacion && (
               <InicializacionView unidad={unidad}
                 onListo={(u) => { reemplazar(u); setInicializando(null); }}
@@ -85,7 +93,8 @@ export default function App() {
             {view === "summary" && unidad && !enInicializacion && (unidad.tiene_plan
               ? <ResumenConPlan unidad={unidad} />
               : <ResumenSinPlan unidad={unidad}
-                  onInicializar={() => (conectado ? setInicializando(unidad.id) : setAgregando(true))} />)}
+                  origenModal={modal?.origen ?? null}
+                  onInicializar={(origen) => (conectado ? setInicializando(unidad.id) : setModal({ tipo: "conectar", origen }))} />)}
             {view === "reading" && <ReadingView onFinish={() => setView("quiz")} />}
             {view === "quiz" && (
               <RequiereAgente conectado={conectado} onIrAConfiguracion={irAConfiguracion} className="min-h-full">
@@ -94,6 +103,7 @@ export default function App() {
             )}
             {view === "calendar" && <CalendarioUnidades unidades={unidades} />}
             {view === "settings" && <ConfiguracionView estado={agentes} onCambio={setAgentes} />}
+            </motion.div>
           </main>
           {enUnidad && (
             <RequiereAgente conectado={conectado} onIrAConfiguracion={irAConfiguracion} className="flex shrink-0">
@@ -103,15 +113,21 @@ export default function App() {
         </div>
       </div>
 
-      {agregando && (conectado
-        ? <AgregarUnidadModal nombresUsados={unidades.map((u) => u.nombre)} onCerrar={() => setAgregando(false)}
+      <AnimatePresence>
+        {modal?.tipo === "agregar" && (
+          <AgregarUnidadModal key="agregar" origen={modal.origen} nombresUsados={unidades.map((u) => u.nombre)} onCerrar={cerrarModal}
             onCreada={(nueva) => {
               setUnidades([...unidades, nueva].sort((a, b) => a.nombre.localeCompare(b.nombre, "es", { sensitivity: "base" })));
-              setAgregando(false);
+              setModal(null);
               abrirUnidad(nueva.id);
               setInicializando(nueva.id); // CU-01 p.6: la inicialización arranca sola
             }} />
-        : <ModalConectarProveedor onIrAConfiguracion={irAConfiguracion} onCerrar={() => setAgregando(false)} />)}
+        )}
+        {modal?.tipo === "conectar" && (
+          <ModalConectarProveedor key="conectar" origen={modal.origen} onIrAConfiguracion={irAConfiguracion} onCerrar={cerrarModal} />
+        )}
+      </AnimatePresence>
     </div>
+    </MotionConfig>
   );
 }

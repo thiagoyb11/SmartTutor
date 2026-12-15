@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { aparecer, transicion } from "../ui/animacion";
 import {
   cancelarInicializacion, escucharInicializacion, inicializarPlan, responderInicializacion,
   type PreguntaInicio, type RespuestaInicio, type Unidad,
@@ -74,7 +76,7 @@ export function InicializacionView({ unidad, onListo, onCancelada }: {
       </div>
 
       {fase.tipo === "fallo" ? (
-        <div role="alert" className="flex flex-col items-start gap-3 rounded-card bg-surface p-6 shadow-card">
+        <motion.div key="fallo" {...aparecer} role="alert" className="flex flex-col items-start gap-3 rounded-card bg-surface p-6 shadow-card">
           <p className="text-[15px] font-semibold">No se pudo generar el plan</p>
           <p className="text-[13.5px] text-ink-muted">{fase.motivo}</p>
           <div className="flex gap-2">
@@ -83,22 +85,24 @@ export function InicializacionView({ unidad, onListo, onCancelada }: {
             <button onClick={onCancelada}
               className="h-9 rounded-[8px] border border-line bg-surface px-4 text-[14px] font-medium text-ink-soft hover:bg-control">Volver</button>
           </div>
-        </div>
+        </motion.div>
       ) : fase.tipo === "preguntas" ? (
-        <PreguntasInicio key={intento} preguntas={fase.preguntas} onContinuar={responder} />
+        <motion.div key="preguntas" {...aparecer}>
+          <PreguntasInicio key={intento} preguntas={fase.preguntas} onContinuar={responder} />
+        </motion.div>
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col gap-3 rounded-card bg-surface p-5 shadow-card">
+        <motion.div key="trabajando" {...aparecer} className="flex min-h-0 flex-1 flex-col gap-3 rounded-card bg-surface p-5 shadow-card">
           <div className="flex items-center gap-3">
             <LogoAnimado size={28} />
             <p className="text-[14px] font-medium" aria-live="polite">El agente está trabajando…</p>
           </div>
           {traza && (
-            <div className="min-h-0 flex-1 overflow-y-auto rounded-[10px] bg-canvas px-4 py-3 text-[13px] leading-relaxed whitespace-pre-wrap text-ink-muted">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={transicion} className="min-h-0 flex-1 overflow-y-auto rounded-[10px] bg-canvas px-4 py-3 text-[13px] leading-relaxed whitespace-pre-wrap text-ink-muted">
               {traza}
               <div ref={finTraza} />
-            </div>
+            </motion.div>
           )}
-        </div>
+        </motion.div>
       )}
     </div>
   );
@@ -110,13 +114,16 @@ function PreguntasInicio({ preguntas, onContinuar }: {
   onContinuar: (respuestas: RespuestaInicio[]) => void;
 }) {
   const [indice, setIndice] = useState(0);
+  /** 1 al avanzar, -1 al volver: de qué lado entra la pregunta nueva. */
+  const [sentido, setSentido] = useState(1);
+  const ir = (nuevo: number) => { setSentido(nuevo > indice ? 1 : -1); setIndice(nuevo); };
   const [respuestas, setRespuestas] = useState<string[]>(() => preguntas.map(() => ""));
   const pregunta = preguntas[indice];
   const ultima = indice === preguntas.length - 1;
   const lista = respuestas[indice].trim() !== "";
 
   function siguiente() {
-    if (!ultima) return setIndice(indice + 1);
+    if (!ultima) return ir(indice + 1);
     onContinuar(preguntas.map((p, i) => ({ pregunta: p.texto, respuesta: respuestas[i].trim() })));
   }
 
@@ -128,14 +135,24 @@ function PreguntasInicio({ preguntas, onContinuar }: {
       </div>
       <div aria-hidden="true" className="mt-2.5 mb-6 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${preguntas.length}, minmax(0, 1fr))` }}>
         {preguntas.map((_, i) => (
-          <span key={i} className={`h-1 rounded ${i < indice ? "bg-chart-blue" : i === indice ? "bg-ink" : "bg-track"}`} />
+          <span key={i} className={`h-1 rounded transition-colors duration-200 ${i < indice ? "bg-chart-blue" : i === indice ? "bg-ink" : "bg-track"}`} />
         ))}
       </div>
       <div className="rounded-panel bg-surface p-6 shadow-card">
-        <PreguntaInicioCard key={pregunta.id + indice} pregunta={pregunta} valor={respuestas[indice]}
-          onCambio={(v) => setRespuestas((prev) => prev.map((r, i) => (i === indice ? v : r)))} />
+        <AnimatePresence mode="wait" initial={false} custom={sentido}>
+          <motion.div key={indice} custom={sentido} transition={transicion}
+            variants={{
+              entra: (d: number) => ({ opacity: 0, x: 16 * d }),
+              quieta: { opacity: 1, x: 0 },
+              sale: (d: number) => ({ opacity: 0, x: -16 * d }),
+            }}
+            initial="entra" animate="quieta" exit="sale">
+            <PreguntaInicioCard pregunta={pregunta} valor={respuestas[indice]}
+              onCambio={(v) => setRespuestas((prev) => prev.map((r, i) => (i === indice ? v : r)))} />
+          </motion.div>
+        </AnimatePresence>
         <div className="mt-[22px] flex justify-between">
-          <button onClick={() => setIndice(indice - 1)} disabled={indice === 0}
+          <button onClick={() => ir(indice - 1)} disabled={indice === 0}
             className="h-10 rounded-[10px] px-3 text-sm font-medium text-ink-muted hover:bg-control disabled:invisible">
             Anterior
           </button>

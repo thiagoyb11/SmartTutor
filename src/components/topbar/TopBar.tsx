@@ -1,4 +1,6 @@
+import { motion } from "motion/react";
 import type { DailyReviews, StudyProgress } from "../../types";
+import { resorte } from "../ui/animacion";
 import { Breadcrumb } from "./Breadcrumb";
 import { DailyGoalIndicator } from "./DailyGoalIndicator";
 import { StudyProgressBar } from "./StudyProgressBar";
@@ -16,12 +18,13 @@ export function TopBar({ crumbs, progress, reviews, debajoDeLosBotones }: {
   reviews: DailyReviews | null;
 }) {
   return (
-    <header data-tauri-drag-region className={`@container flex h-[44px] shrink-0 items-center gap-4 border-b border-line pr-7 transition-[padding] duration-200 motion-reduce:transition-none ${debajoDeLosBotones ? "pl-[165px]" : "pl-7"}`}>
+    <motion.header data-tauri-drag-region initial={false} animate={{ paddingLeft: debajoDeLosBotones ? 165 : 28 }} transition={resorte}
+      className="@container flex h-[44px] shrink-0 items-center gap-4 border-b border-line pr-7">
       <Breadcrumb items={crumbs} />
       <div className="ml-auto flex shrink-0 items-center gap-4">
         {progress && <div className="hidden @[720px]:block"><StudyProgressBar progress={progress} /></div>}
         {reviews && <div className="hidden @[960px]:block"><DailyGoalIndicator reviews={reviews} /></div>}
       </div>
-    </header>
+    </motion.header>
   );
 }

@@ -1,3 +1,5 @@
+import { motion } from "motion/react";
+import { aparecer } from "../ui/animacion";
 import { useState } from "react";
 import type { ChatMessageData } from "../../types";
 import { ChatInput } from "./ChatInput";
@@ -14,7 +16,9 @@ export function ChatPanel({ initialMessages, quizActive }: { initialMessages: Ch
         </div>
       )}
       <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
-        {messages.map((m, i) => <ChatMessage key={i} {...m} />)}
+        {messages.map((m, i) => (
+          <motion.div key={i} {...aparecer} className="flex flex-col"><ChatMessage {...m} /></motion.div>
+        ))}
       </div>
       <div className="px-4 pt-3 pb-4">
         {/* Sin backend todavía: el mensaje solo se agrega localmente. */}

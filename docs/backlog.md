@@ -167,8 +167,10 @@ Modela el ciclo `next` de la máquina de estados v2 de `project-map.md`.
 
 Pedido del Estudiante (2026-12-14): animaciones simples en toda la app, que no sean invasivas pero hagan más suaves las transiciones.
 
-- [ ] Los cambios de vista, la apertura y el cierre de modales, los grupos del Sidebar y los estados hover y activo tienen transiciones cortas y sutiles.
-- [ ] Con "Reducir movimiento" activado en el sistema, las animaciones se desactivan.
+- [x] Los cambios de vista, la apertura y el cierre de modales, los grupos del Sidebar y los estados hover y activo tienen transiciones cortas y sutiles.
+- [x] Las acciones que abren un modal hacen un morph del botón al modal, y al cerrarlo vuelve al botón (decisión del Estudiante, 2026-12-15).
+- [x] Las animaciones usan Motion (decisión del Estudiante, 2026-12-15).
+- [x] Con "Reducir movimiento" activado en el sistema, las animaciones se desactivan.
 
 ---
 
@@ -610,6 +612,7 @@ Si se cambia algo acá, hay que reflejarlo a mano en Jira (o al revés): no hay 
 | TEC-06 | [SMARTT-26](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-26) |
 | TEC-07 | [SMARTT-27](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-27) |
 | TEC-08 | [SMARTT-49](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-49) |
+| TEC-09 | [SMARTT-71](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-71) |
 | HU-01 | [SMARTT-12](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-12) |
 | HU-02 | [SMARTT-13](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-13) |
 | HU-03 | [SMARTT-14](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-14) |

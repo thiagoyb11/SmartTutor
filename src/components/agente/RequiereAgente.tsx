@@ -1,9 +1,15 @@
 import type { ReactNode } from "react";
+import { ModalMorph } from "../ui/Morph";
 
 /** Tarjeta chica que pide conectar un proveedor y lleva a Configuración. */
-export function TarjetaConectarProveedor({ onIrAConfiguracion }: { onIrAConfiguracion: () => void }) {
+export function TarjetaConectarProveedor({ onIrAConfiguracion, sinMarco = false }: {
+  onIrAConfiguracion: () => void;
+  /** Dentro de un modal: el fondo, la sombra y el rol de diálogo los pone el modal. */
+  sinMarco?: boolean;
+}) {
   return (
-    <div role="dialog" aria-labelledby="requiere-agente" className="flex max-w-[280px] flex-col items-center gap-3 rounded-card bg-surface px-5 py-4 text-center shadow-card">
+    <div role={sinMarco ? undefined : "dialog"} aria-labelledby={sinMarco ? undefined : "requiere-agente"}
+      className={`flex max-w-[280px] flex-col items-center gap-3 px-5 py-4 text-center ${sinMarco ? "" : "rounded-card bg-surface shadow-card"}`}>
       <p id="requiere-agente" className="text-[14px] font-semibold">Conectá un proveedor</p>
       <p className="text-[13px] text-ink-muted">Esta sección necesita un agente. Conectalo en Configuración.</p>
       <button onClick={onIrAConfiguracion}
@@ -35,12 +41,11 @@ export function RequiereAgente({ conectado, onIrAConfiguracion, className = "", 
   );
 }
 
-/** La misma tarjeta como modal, para acciones que necesitan un agente (por ejemplo, "+"). */
-export function ModalConectarProveedor({ onIrAConfiguracion, onCerrar }: { onIrAConfiguracion: () => void; onCerrar: () => void }) {
+/** La misma tarjeta como modal, para acciones que necesitan un agente (por ejemplo, "+"); sale del botón `origen`. */
+export function ModalConectarProveedor({ origen, onIrAConfiguracion, onCerrar }: { origen: string; onIrAConfiguracion: () => void; onCerrar: () => void }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/20 p-6"
-      onMouseDown={(e) => { if (e.target === e.currentTarget) onCerrar(); }}>
-      <TarjetaConectarProveedor onIrAConfiguracion={onIrAConfiguracion} />
-    </div>
+    <ModalMorph origen={origen} onCerrar={onCerrar} etiqueta="requiere-agente">
+      <TarjetaConectarProveedor onIrAConfiguracion={onIrAConfiguracion} sinMarco />
+    </ModalMorph>
   );
 }

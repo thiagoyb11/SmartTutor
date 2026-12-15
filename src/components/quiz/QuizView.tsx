@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { motion } from "motion/react";
+import { aparecer } from "../ui/animacion";
 import type { QuizQuestionData } from "../../types";
 import { ConfidenceSelector } from "./ConfidenceSelector";
 import { QuizQuestion } from "./QuizQuestion";
@@ -20,10 +22,10 @@ export function QuizView({ question, elapsedLabel, onAnswer }: {
       </div>
       <div aria-hidden="true" className="mt-2.5 mb-6 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${question.total}, minmax(0, 1fr))` }}>
         {Array.from({ length: question.total }, (_, i) => (
-          <span key={i} className={`h-1 rounded ${i + 1 < question.index ? "bg-chart-blue" : i + 1 === question.index ? "bg-ink" : "bg-track"}`} />
+          <span key={i} className={`h-1 rounded transition-colors duration-200 ${i + 1 < question.index ? "bg-chart-blue" : i + 1 === question.index ? "bg-ink" : "bg-track"}`} />
         ))}
       </div>
-      <div className="rounded-panel bg-surface p-6 shadow-card">
+      <motion.div key={question.index} {...aparecer} className="rounded-panel bg-surface p-6 shadow-card">
         <QuizQuestion prompt={question.prompt} options={question.options} selected={selected} onSelect={setSelected} />
         <div className="mt-[22px]">
           <ConfidenceSelector value={confidence} onChange={setConfidence} />
@@ -34,7 +36,7 @@ export function QuizView({ question, elapsedLabel, onAnswer }: {
             Responder
           </button>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }
