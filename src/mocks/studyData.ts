@@ -1,7 +1,7 @@
 // Datos de ejemplo para el shell de UI. Se reemplazan por llamadas a src/api/ cuando exista el backend.
 import type {
   CalendarEntry, ChatMessageData, DailyReviews, Materia, QuizQuestionData,
-  StatCardData, StudyDay, StudyProgress,
+  StudyProgress,
 } from "../types";
 
 export const materias: Materia[] = [
@@ -27,22 +27,6 @@ export const progress: StudyProgress = {
 
 export const dailyReviews: DailyReviews = { done: 4, total: 6 };
 export const pendingReviewsToday = dailyReviews.total - dailyReviews.done;
-
-export const stats: StatCardData[] = [
-  { label: "Progreso", value: `${progress.pct}%`, caption: progress.doneLabel },
-  { label: "Tiempo restante", value: "~4 h 25", caption: `Factor de ritmo ${progress.paceFactor}` },
-  { label: "Repasos vencidos", value: "6", caption: "2 con falsa seguridad", tone: "alert" },
-  { label: "Examen", value: "15 dic", caption: "en 10 días" },
-];
-
-const minutes: [number, number, number][] = [
-  [22, 8, 0], [0, 0, 0], [30, 10, 6], [18, 6, 4], [0, 0, 0], [35, 12, 8], [24, 9, 5],
-  [0, 0, 6], [28, 10, 7], [40, 14, 6], [0, 0, 0], [20, 8, 5], [33, 11, 9], [26, 9, 6],
-];
-export const studyDays: StudyDay[] = minutes.map(([readingMin, quizMin, reviewMin], i) => ({
-  label: `${21 + i > 30 ? 21 + i - 30 : 21 + i}`,
-  readingMin, quizMin, reviewMin,
-}));
 
 export const currentQuestion: QuizQuestionData = {
   index: 3,

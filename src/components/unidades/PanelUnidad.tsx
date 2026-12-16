@@ -1,9 +1,12 @@
 import { useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import type { FilaLog, Unidad, VistaUnidad } from "../../api";
+import type { Factor, Subtema, Unidad, VistaUnidad } from "../../api";
 import { transicion } from "../ui/animacion";
+import { Icon } from "../ui/Icon";
+import { StatCard } from "../ui/StatCard";
+import { StudyTimeChart } from "../views/StudyTimeChart";
 import { EstadoIcono } from "../lecturas/EstadoIcono";
-import { diasHasta, duracion, fechaCorta } from "./formato";
+import { diasHasta, duracionCorta, fechaCorta } from "./formato";
 
 type Pestana = "inicio" | "plan" | "historial";
 const pestanas: { id: Pestana; label: string }[] = [
@@ -19,7 +22,7 @@ export function PanelUnidad({ unidad, vista, onLectura }: { unidad: Unidad; vist
   const dias = unidad.fecha_examen ? diasHasta(unidad.fecha_examen) : null;
 
   return (
-    <div className="mx-auto max-w-[880px]">
+    <div className="@container mx-auto max-w-[880px]">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[26px] font-bold">{unidad.nombre}</h1>
@@ -41,9 +44,9 @@ export function PanelUnidad({ unidad, vista, onLectura }: { unidad: Unidad; vist
 
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={pestana} className="mt-7" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transicion}>
-          {pestana === "inicio" && <Inicio vista={vista} onLectura={onLectura} />}
+          {pestana === "inicio" && <Inicio unidad={unidad} vista={vista} onLectura={onLectura} />}
           {pestana === "plan" && <Plan vista={vista} onLectura={onLectura} />}
-          {pestana === "historial" && <Historial filas={vista.log} />}
+          {pestana === "historial" && <Historial vista={vista} />}
         </motion.div>
       </AnimatePresence>
     </div>
@@ -55,7 +58,7 @@ const decimal = (x: number | null) => (x == null ? "—" : x.toFixed(2).replace(
 
 const cerrado = (estado: string) => estado === "Aprobado" || estado === "ConDeuda";
 
-function Inicio({ vista, onLectura }: { vista: VistaUnidad; onLectura: (subtema: string) => void }) {
+function Inicio({ unidad, vista, onLectura }: { unidad: Unidad; vista: VistaUnidad; onLectura: (subtema: string) => void }) {
   const { plan, reviews } = vista;
   const subtemas = plan.temas.flatMap((t) => t.subtemas);
   const hechos = subtemas.filter((s) => cerrado(s.estado)).length;
@@ -66,49 +69,49 @@ function Inicio({ vista, onLectura }: { vista: VistaUnidad; onLectura: (subtema:
   const falsaSeguridad = vencidos.filter((r) => r.prioridad === "FalsaSeguridad").length;
   const factor = plan.encabezado.factor;
   const disponibles = new Set(vista.lecturas);
+  // Lo que falta, ajustado al ritmo del estudiante (sin mediciones, el estimado tal cual).
+  const restante = Math.round(subtemas.filter((s) => !cerrado(s.estado)).reduce((t, s) => t + s.minutos, 0) * (factor?.actual ?? 1));
+  const dias = unidad.fecha_examen ? diasHasta(unidad.fecha_examen) : null;
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="rounded-card bg-surface px-6 py-5 shadow-card">
-        <div className="flex items-baseline justify-between gap-4">
-          <span className="text-sm text-ink-muted">Avance</span>
-          <span className="text-right text-[13px] text-ink-muted">{hechos} de {subtemas.length} subtemas · ~{duracion(plan.total_min)} estimados en total</span>
-        </div>
-        <div className="mt-2 text-[40px] leading-none font-bold tracking-tight">{pct}%</div>
-        <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-track">
-          <motion.div className="h-full rounded-full bg-gradient-to-r from-[#2563EB] to-[#1D4ED8]"
-            initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ type: "spring", bounce: 0, duration: 0.8 }} />
-        </div>
+      <div className="grid grid-cols-2 gap-4 @[780px]:grid-cols-4">
+        <StatCard label="Progreso" value={`${pct}%`} caption={`${hechos} de ${subtemas.length} subtemas`} />
+        <StatCard label="Tiempo restante" value={restante === 0 ? "—" : `~${duracionCorta(restante)}`}
+          caption={factor?.actual != null ? `Con factor de ritmo ${decimal(factor.actual)}` : "Según lo estimado"} />
+        <StatCard label="Repasos vencidos" value={String(vencidos.length)} tone={falsaSeguridad > 0 ? "alert" : "default"}
+          caption={vencidos.length === 0 ? "Al día" : falsaSeguridad > 0 ? `${falsaSeguridad} con falsa seguridad` : "Ninguno con falsa seguridad"} />
+        <StatCard label="Examen" value={unidad.fecha_examen ? fechaCorta(unidad.fecha_examen) : "Sin fecha"}
+          caption={dias == null ? "No hay fecha cargada" : dias > 0 ? `en ${dias} ${dias === 1 ? "día" : "días"}` : dias === 0 ? "es hoy" : "ya pasó"} />
       </div>
 
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-4">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
         <Tarjeta titulo="Siguiente paso" valor={siguiente ? `${siguiente.id} ${siguiente.titulo}` : "Todo cerrado"}
           pie={siguiente ? `~${siguiente.minutos} min de lectura` : "Falta el examen final"}
           accion={siguiente && disponibles.has(siguiente.id) && (
             <button onClick={() => onLectura(siguiente.id)} className="mt-3 h-9 rounded-[10px] bg-ink px-3.5 text-[13.5px] font-semibold text-white hover:bg-ink-soft">Abrir lectura</button>
           )} />
-        <Tarjeta titulo="Repasos vencidos hoy" valor={String(vencidos.length)} alerta={vencidos.length > 0}
-          pie={vencidos.length === 0 ? "Al día" : falsaSeguridad > 0 ? `${falsaSeguridad} con falsa seguridad` : "Ninguno con falsa seguridad"} />
-        <Tarjeta titulo="Factor de ritmo" valor={factor ? decimal(factor.actual) : "—"}
-          pie={factor ? `${factor.mediciones} ${factor.mediciones === 1 ? "medición" : "mediciones"} · inicial ${decimal(factor.inicial)}` : "Se mide al cerrar el primer subtema"} />
+        <TarjetaFactor factor={factor} ultimo={ultimaMedicion(subtemas)} />
       </div>
 
       <div className="rounded-card bg-surface px-6 py-5 shadow-card">
         <h2 className="text-[15px] font-semibold">Por tema</h2>
-        <ul className="mt-3 flex flex-col gap-3">
+        <ul className="mt-3 flex flex-col gap-3.5">
           {plan.temas.map((t) => {
             const h = t.subtemas.filter((s) => cerrado(s.estado)).length;
-            const p = Math.round((h / t.subtemas.length) * 100);
+            const nota = t.quiz_intermedio ? puntaje(t.quiz_intermedio.resultado) : null;
             return (
-              <li key={t.id} className="grid grid-cols-[minmax(0,1fr)_140px_150px] items-center gap-4 text-[13.5px]">
-                <span className="truncate" title={t.titulo}><span className="text-ink-faint">{t.id}</span> {t.titulo}</span>
-                <span className="h-1.5 overflow-hidden rounded-full bg-track">
-                  <motion.span className={`block h-full rounded-full ${p === 100 ? "bg-emerald-500" : "bg-blue-500"}`}
-                    initial={{ width: 0 }} animate={{ width: `${p}%` }} transition={{ type: "spring", bounce: 0, duration: 0.8 }} />
-                </span>
-                <span className="text-right text-ink-muted tabular-nums">
-                  {h}/{t.subtemas.length}{t.quiz_intermedio ? ` · quiz ${t.quiz_intermedio.resultado}` : ""}
-                </span>
+              <li key={t.id} className="flex items-center gap-3 text-[13.5px]">
+                <Anillo avance={h / t.subtemas.length} />
+                <div className="min-w-0 flex-1">
+                  <div className="truncate" title={t.titulo}><span className="text-ink-faint">{t.id}</span> <span className="font-medium">{t.titulo}</span></div>
+                  <div className="text-[12px] text-ink-faint">{h} de {t.subtemas.length} {t.subtemas.length === 1 ? "subtema" : "subtemas"}</div>
+                </div>
+                {nota == null
+                  ? <span className="text-[13px] text-ink-faint">Sin quiz</span>
+                  : <span className={`flex items-center gap-1.5 text-[14px] font-semibold tabular-nums ${nota >= APROBADO ? "text-ok" : "text-alert"}`}>
+                      <Marca aprobado={nota >= APROBADO} />{nota}/100
+                    </span>}
               </li>
             );
           })}
@@ -118,11 +121,94 @@ function Inicio({ vista, onLectura }: { vista: VistaUnidad; onLectura: (subtema:
   );
 }
 
-function Tarjeta({ titulo, valor, pie, alerta = false, accion }: { titulo: string; valor: string; pie: string; alerta?: boolean; accion?: ReactNode }) {
+/** Desde este puntaje (sobre 100) un quiz se pinta en verde. */
+const APROBADO = 60;
+
+/** "10/12 (83%)" → 83. Sin porcentaje, lo calcula de la fracción. */
+function puntaje(resultado: string): number | null {
+  const pct = resultado.match(/\((\d+)\s*%\)/);
+  if (pct) return Number(pct[1]);
+  const frac = resultado.match(/(\d+)\s*\/\s*(\d+)/);
+  return frac && Number(frac[2]) > 0 ? Math.round((Number(frac[1]) / Number(frac[2])) * 100) : null;
+}
+
+/** Anillo que se llena con los subtemas cerrados del tema: verde si está completo. */
+function Anillo({ avance }: { avance: number }) {
+  return (
+    <svg width="28" height="28" viewBox="0 0 28 28" className="shrink-0 -rotate-90" aria-hidden>
+      <circle cx="14" cy="14" r="12" fill="none" strokeWidth="3.5" className="stroke-track" />
+      {avance > 0 && (
+        <motion.circle cx="14" cy="14" r="12" fill="none" strokeWidth="3.5" strokeLinecap="round"
+          className={avance === 1 ? "stroke-emerald-500" : "stroke-blue-500"}
+          initial={{ pathLength: 0 }} animate={{ pathLength: avance }} transition={{ type: "spring", bounce: 0, duration: 0.8 }} />
+      )}
+    </svg>
+  );
+}
+
+/** ✓ verde o ✗ roja en un círculo, junto al puntaje. */
+function Marca({ aprobado }: { aprobado: boolean }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-label={aprobado ? "Aprobado" : "Desaprobado"}>
+      <circle cx="8" cy="8" r="8" fill="currentColor" />
+      <path d={aprobado ? "M4.8 8.2l2.1 2.1 4.3-4.4" : "M5.5 5.5l5 5M10.5 5.5l-5 5"} stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </svg>
+  );
+}
+
+/** El último subtema cerrado con el tiempo medido (por fecha; a igual fecha, el último del plan). */
+function ultimaMedicion(subtemas: Subtema[]) {
+  let ultimo: { subtema: Subtema; minutos: number; estimado: number; r: number | null } | null = null;
+  for (const s of subtemas) {
+    const t = s.resultado?.tiempo;
+    if (t && s.resultado && (!ultimo || s.resultado.fecha >= ultimo.subtema.resultado!.fecha)) ultimo = { subtema: s, ...t };
+  }
+  return ultimo;
+}
+
+/**
+ * Factor de ritmo, con una flecha que dice si subió o bajó con la última lección y un tip
+ * con su tiempo. El factor se corre siempre hacia el ritmo de la última lección, así que
+ * comparar ese ritmo con el factor actual da la dirección sin conocer la fórmula del motor.
+ * Subir es malo (tardás más que lo estimado): ▲ rojo, ▼ verde.
+ */
+function TarjetaFactor({ factor, ultimo }: { factor: Factor | null | undefined; ultimo: ReturnType<typeof ultimaMedicion> }) {
+  const actual = factor?.actual ?? null;
+  const sube = factor && actual != null && factor.mediciones > 1 && ultimo?.r != null && ultimo.r !== actual ? ultimo.r > actual : null;
+  const diferencia = ultimo ? ultimo.minutos - ultimo.estimado : 0;
+  return (
+    <div className="flex flex-col rounded-card bg-surface px-5 py-[18px] shadow-card">
+      <span className="text-sm text-ink-muted">Factor de ritmo</span>
+      <div className="mt-2.5 flex items-center justify-between gap-3">
+        <span className="text-[22px] leading-tight font-bold tracking-tight">{decimal(actual)}</span>
+        {sube != null && (
+          <span aria-label={sube ? "Subió con la última lección" : "Bajó con la última lección"}
+            className={`flex h-6 items-center rounded-full px-2 ${sube ? "bg-alert-bg text-alert" : "bg-ok-bg text-ok"}`}>
+            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden><path d={sube ? "M5 1.5L9 8H1z" : "M5 8.5L1 2h8z"} fill="currentColor" /></svg>
+          </span>
+        )}
+      </div>
+      <span className="mt-1.5 text-[13px] text-ink-accent">
+        {factor ? `${factor.mediciones} ${factor.mediciones === 1 ? "medición" : "mediciones"} · inicial ${decimal(factor.inicial)}` : "Se mide al cerrar el primer subtema"}
+      </span>
+      {ultimo && (
+        <p className="mt-3.5 flex gap-2 rounded-[10px] bg-control/70 px-2.5 py-2 text-[12.5px] leading-[18px] text-ink-muted">
+          <span className="mt-0.5 shrink-0"><Icon name="idea" size={14} strokeWidth={2} /></span>
+          <span>
+            En <span className="font-medium text-ink">{ultimo.subtema.id} {ultimo.subtema.titulo}</span> tardaste {ultimo.minutos} min
+            {diferencia === 0 ? ", justo lo esperado." : `, ${Math.abs(diferencia)} ${diferencia > 0 ? "más" : "menos"} que los ${ultimo.estimado} esperados.`}
+          </span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Tarjeta({ titulo, valor, pie, accion }: { titulo: string; valor: string; pie: string; accion?: ReactNode }) {
   return (
     <div className="flex flex-col rounded-card bg-surface px-5 py-[18px] shadow-card">
       <span className="text-sm text-ink-muted">{titulo}</span>
-      <span className={`mt-2.5 text-[22px] leading-tight font-bold tracking-tight ${alerta ? "text-alert" : ""}`}>{valor}</span>
+      <span className="mt-2.5 text-[22px] leading-tight font-bold tracking-tight">{valor}</span>
       <span className="mt-1.5 text-[13px] text-ink-accent">{pie}</span>
       {accion && <div className="mt-auto">{accion}</div>}
     </div>
@@ -176,15 +262,29 @@ const colorActividad: Record<string, string> = {
   repaso: "bg-review-bg text-review-ink",
 };
 
-function Historial({ filas }: { filas: FilaLog[] }) {
+/** Minutos de lectura medidos, uno por subtema cerrado (los de quizzes y repasos llegan con HU-36). */
+function sesiones(vista: VistaUnidad) {
+  return vista.plan.temas.flatMap((t) => t.subtemas).flatMap((s) =>
+    s.resultado?.tiempo ? [{ fecha: s.resultado.fecha, lectura: s.resultado.tiempo.minutos, quiz: 0, repaso: 0 }] : []);
+}
+
+function Historial({ vista }: { vista: VistaUnidad }) {
+  const filas = vista.log;
+  const grafico = <StudyTimeChart sesiones={sesiones(vista)} />;
   if (filas.length === 0) {
-    return <p className="rounded-card bg-surface px-6 py-8 text-center text-[14px] text-ink-muted shadow-card">Todavía no hay actividad. Lo que estudies va a aparecer acá.</p>;
+    return (
+      <div className="flex flex-col gap-6">
+        {grafico}
+        <p className="rounded-card bg-surface px-6 py-8 text-center text-[14px] text-ink-muted shadow-card">Todavía no hay actividad. Lo que estudies va a aparecer acá.</p>
+      </div>
+    );
   }
   // log.md crece hacia abajo: lo más reciente primero.
   const recientes = [...filas].reverse();
   const dias = [...new Set(recientes.map((f) => f.fecha))];
   return (
     <div className="flex flex-col gap-6">
+      {grafico}
       {dias.map((d) => (
         <section key={d}>
           <h3 className="mb-2 text-[13px] font-medium text-ink-faint first-letter:uppercase">

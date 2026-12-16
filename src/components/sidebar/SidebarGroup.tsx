@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Icon } from "../ui/Icon";
+import { TextoCortado } from "../ui/TextoCortado";
 import { resorte, transicion } from "../ui/animacion";
 
 /** Carpeta colapsable (una unidad de estudio). Abierta: chevron hacia abajo; cerrada: hacia la izquierda. */
@@ -26,7 +27,7 @@ export function SidebarGroup({ label, defaultOpen = false, activo = false, onAbr
           <button onClick={() => { setOpen(true); onAbrir(); }} aria-current={activo ? "page" : undefined}
             className="flex h-full min-w-0 flex-1 items-center gap-2.5 pl-2.5 text-left">
             <Icon name="folder" />
-            <span className="flex-1 truncate" title={label}>{label}</span>
+            <TextoCortado texto={label} className="flex-1" />
           </button>
           <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? "Plegar" : "Desplegar"}
             className="flex h-full items-center px-2.5">{chevron}</button>

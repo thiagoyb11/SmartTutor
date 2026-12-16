@@ -117,8 +117,8 @@ export function cancelarInicializacion(unidad: string): Promise<Resultado<null>>
 
 // Lecturas y panel de la unidad (HU-08).
 
-import type { EstadoSubtema, FilaLog, Repaso, VistaUnidad } from "./bindings";
-export type { EstadoSubtema, FilaLog, Repaso, VistaUnidad };
+import type { EstadoSubtema, Factor, FilaLog, Repaso, VistaUnidad } from "./bindings";
+export type { EstadoSubtema, Factor, FilaLog, Repaso, VistaUnidad };
 
 /** Plan, repasos, historial y lecturas disponibles; valida study/ entero. */
 export function leerUnidad(unidad: string): Promise<Resultado<VistaUnidad>> {

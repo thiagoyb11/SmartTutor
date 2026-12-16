@@ -55,3 +55,18 @@ Sprint 1 walkthrough started 2026-12-08: SPK-02, study unit storage and SPK-11 c
 - Introduced: token streaming cost — bandwidth negligible, Markdown re-render per token is the real cost (AI explained).
 - Demonstrated: stated principle: deterministic work in code, not agent.
 - Demonstrated: chose Tauri over Electron citing memory use and web portability; separated agent-written content (lectura on disk) from structured results (JSON to backend).
+
+
+### Tooltip del Sidebar (2026-12-16)
+
+Learner asked why the Sidebar tooltip repeats a fully visible title. AI explained it is for truncated titles (native `title`, always shown) and proposed showing it only when truncated. Learner asked: white tooltip, about 80 % of the tree item size. Implemented: TextoCortado (shows a white tooltip, 29 px high = 80 % of the 36 px item, only when the text is truncated, 500 ms delay, portal to body) used for unit names, tema labels and lectura items. Verified headless: short title no tooltip, long title shows white tooltip 29 px high. Pending: learner to confirm the "only when truncated" behavior (proposed, not explicitly answered).
+
+
+### Inicio: "Por tema" y factor de ritmo (2026-12-16)
+
+Learner confirmed the Sidebar tooltip ("ahí está, queda bien"). Learner wants to redesign "Por tema" rows: replace current scores with simpler shapes, score shown as X/100, red/green colors for instant good/bad reading; asked for 4 Figma designs to iterate from. Factor de ritmo: trading-style arrow on the right showing whether it went up or down with the last lesson, plus a tip below ("En la lección X te tomaste N minutos, M más que lo esperado"). AI built Figma file "SmartTutor — Por tema y factor" with variants A pastilla, B número de color, C borde de color, D anillo, and the factor card in two states. AI proposals awaiting learner: green from 60/100; factor arrow up = red (slower), down = green. Learner picked D for "Por tema" and approved the factor card. Checkpoint confirmed ("sí"): ring by closed subtemas (green complete, blue otherwise), title + "N de M subtemas", ✓/✗ + score X/100 from quiz_intermedio (green from 60) or "Sin quiz"; factor arrow without the delta number (previous factor not stored; direction = last lesson r vs current factor, hidden with ≤1 measurement); tip from the last subtema with measured time. Implemented in PanelUnidad (Anillo, Marca, TarjetaFactor, puntaje, ultimaMedicion), ok/ok-bg tokens, idea icon. Verified headless with mock data. Learner tried it: "está bastante bien" (2026-12-16), continues tomorrow. Open questions answered in the next section.
+
+
+### Inicio como el boceto y gráfico en Historial (2026-12-16)
+
+Learner decided: study-time chart with an empty state; keep "Siguiente paso" and "Por tema"; chart goes in Historial (makes more sense there). Checkpoint: 4 StatCards on top (Progreso % + "N de M subtemas", Tiempo restante = pending minutes × factor, Repasos vencidos with false-security badge, Examen date + days), then Siguiente paso + Factor, then Por tema; Avance card and small repasos card removed. Learner chose option A: chart shows real reading minutes from closed subtemas now, empty state when nothing in range. Implemented: StudyTimeChart rewritten from sessions (ranges 7D/2S/1M/Todo, dynamic scale in steps of 30 min, 3 date labels), unused chart mocks removed, container query so cards go 2×2 on narrow panels. Verified headless at 1400 and 1000 px. Docs: backlog HU-08/HU-36, CU-17 observaciones. Learner: "está todo bien" (2026-12-16); committed and pushed to develop with the Sidebar tooltip and Por tema/factor changes.

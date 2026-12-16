@@ -1,4 +1,5 @@
 import type { VistaUnidad } from "../../api";
+import { TextoCortado } from "../ui/TextoCortado";
 import { EstadoIcono } from "../lecturas/EstadoIcono";
 import { SidebarItem } from "./SidebarItem";
 
@@ -18,11 +19,10 @@ export function ArbolLecturas({ vista, lecturaActiva, onLectura }: {
         if (generadas.length === 0) return null;
         return (
           <div key={t.id} className="flex flex-col gap-0.5">
-            <div className="truncate px-2.5 pt-2.5 pb-0.5 text-[11.5px] font-medium tracking-wide text-ink-faint uppercase" title={`${t.id}. ${t.titulo}`}>
-              {t.id} · {t.titulo}
-            </div>
+            <TextoCortado texto={`${t.id} · ${t.titulo}`}
+              className="block px-2.5 pt-2.5 pb-0.5 text-[11.5px] font-medium tracking-wide text-ink-faint uppercase" />
             {generadas.map((s) => (
-              <SidebarItem key={s.id} nested label={`${s.id} ${s.titulo}`} title={`${s.id} ${s.titulo}`}
+              <SidebarItem key={s.id} nested label={`${s.id} ${s.titulo}`}
                 leading={<EstadoIcono estado={s.estado} />}
                 active={lecturaActiva === s.id} onClick={() => onLectura(s.id)} />
             ))}

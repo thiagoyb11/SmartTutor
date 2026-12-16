@@ -7,6 +7,12 @@ export function duracion(min: number): string {
   return h === 0 ? `${m} min` : `${h} h ${String(m).padStart(2, "0")} min`;
 }
 
+/** `265` → `4 h 25`; `40` → `40 min` (para números grandes). */
+export function duracionCorta(min: number): string {
+  const h = Math.floor(min / 60);
+  return h === 0 ? `${min} min` : `${h} h ${String(min % 60).padStart(2, "0")}`;
+}
+
 /** `2027-03-15` → `15 mar`. */
 export function fechaCorta(fecha: string): string {
   const [, m, d] = fecha.split("-").map(Number);

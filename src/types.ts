@@ -33,13 +33,6 @@ export interface StatCardData {
   tone?: "default" | "alert";
 }
 
-export interface StudyDay {
-  label: string;
-  readingMin: number;
-  quizMin: number;
-  reviewMin: number;
-}
-
 export interface QuizOption {
   key: string;
   text: string;
