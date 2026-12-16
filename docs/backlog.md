@@ -211,10 +211,10 @@ Como Estudiante, quiero que la app detecte mi Claude Code y mi sesión iniciada,
 
 Como Estudiante, quiero poder seguir usando la app aunque el agente no esté disponible.
 
-- [ ] Sin agente, se deshabilitan las acciones que lo requieren; lectura, resumen y calendario siguen disponibles (CU-03 postcondición de fracaso).
+- [x] Sin agente, se deshabilitan las acciones que lo requieren; lectura, resumen y calendario siguen disponibles (CU-03 postcondición de fracaso).
 
-> **Avance (2026-12-14, con HU-01):** el chat y el quiz se ven en gris, con un modal chico que lleva a Configuración para conectar un proveedor (componente `RequiereAgente`). Lectura, Resumen y Calendario siguen disponibles. Falta aplicarlo a "Nueva unidad" cuando exista (HU-03).
-- [ ] No se verifica study-skills: `smart-tutor-skills` viene empaquetado con la app (SPK-11).
+> **Cierre (2026-12-15):** el chat y el quiz se ven en gris, con un modal chico que lleva a Configuración para conectar un proveedor (componente `RequiereAgente`). "Agregar unidad" e "Inicializar plan" abren ese mismo modal. Lectura, panel de la unidad y Calendario siguen disponibles.
+- [x] No se verifica study-skills: `smart-tutor-skills` viene empaquetado con la app (SPK-11).
 
 ---
 
