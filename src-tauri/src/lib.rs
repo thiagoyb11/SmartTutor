@@ -4,6 +4,7 @@ pub mod agente;
 pub mod conexion;
 pub mod inicializacion;
 pub mod ipc;
+pub mod lecturas;
 pub mod persistencia;
 pub mod study;
 pub mod unidades;

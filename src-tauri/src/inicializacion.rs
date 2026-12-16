@@ -20,7 +20,7 @@ use tauri_specta::Event;
 
 use crate::agente::{EventoAgente, GestorAgentes};
 use crate::ipc::ErrorApp;
-use crate::study::{self, plan::{self, Plan}};
+use crate::study::{self, plan::Plan};
 use crate::unidades::{Unidad, Unidades};
 
 /// Bloque con el que la skill `init` pide datos al Estudiante.
@@ -254,13 +254,6 @@ pub async fn cancelar_inicializacion(
     gestor.finalizar(&unidad).await;
     borrar_study(&unidades.carpeta(&unidad)?)?;
     Ok(())
-}
-
-/// Plan de la unidad, para el Resumen.
-#[tauri::command]
-pub fn leer_plan(unidades: tauri::State<'_, Unidades>, unidad: String) -> Result<Plan, ErrorApp> {
-    let texto = fs::read_to_string(study::carpeta(&unidades.carpeta(&unidad)?).join(study::PLAN))?;
-    plan::leer_plan(&texto).map_err(|e| ErrorApp::PlanInvalido { mensaje: e.to_string() })
 }
 
 #[cfg(test)]

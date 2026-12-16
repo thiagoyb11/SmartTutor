@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { aparecer, resorte } from "./components/ui/animacion";
-import { listarUnidades, prepararEntorno, type EstadoAgentes, type Unidad } from "./api";
+import { leerUnidad, listarUnidades, prepararEntorno, type EstadoAgentes, type Unidad, type VistaUnidad } from "./api";
 import { ConfiguracionView } from "./components/agente/ConfiguracionView";
 import { PantallaCarga } from "./components/agente/PantallaCarga";
 import { ModalConectarProveedor, RequiereAgente } from "./components/agente/RequiereAgente";
@@ -10,16 +10,18 @@ import { QuizView } from "./components/quiz/QuizView";
 import { BotonBarraLateral } from "./components/sidebar/BotonBarraLateral";
 import { Sidebar } from "./components/sidebar/Sidebar";
 import { useBarraLateral } from "./components/sidebar/useBarraLateral";
+import { usePanelTutor } from "./components/chat/usePanelTutor";
 import { TopBar } from "./components/topbar/TopBar";
 import { AgregarUnidadModal } from "./components/unidades/AgregarUnidadModal";
 import { CalendarioUnidades } from "./components/unidades/CalendarioUnidades";
 import { InicializacionView } from "./components/unidades/InicializacionView";
-import { ResumenConPlan } from "./components/unidades/ResumenConPlan";
+import { PanelUnidad } from "./components/unidades/PanelUnidad";
+import { LecturaView } from "./components/lecturas/LecturaView";
 import { ResumenSinPlan } from "./components/unidades/ResumenSinPlan";
 import { SinUnidades } from "./components/unidades/SinUnidades";
-import { ReadingView } from "./components/views/ReadingView";
-import { currentQuestion, dailyReviews, pendingReviewsToday, progress } from "./mocks/studyData";
+import { currentQuestion, dailyReviews, pendingReviewsToday } from "./mocks/studyData";
 import type { ViewId } from "./types";
+
 
 export default function App() {
   const [view, setView] = useState<ViewId>("summary");
@@ -32,6 +34,12 @@ export default function App() {
   const [inicializando, setInicializando] = useState<string | null>(null);
   const [errorInicio, setErrorInicio] = useState<string | null>(null);
   const barra = useBarraLateral();
+  const tutor = usePanelTutor();
+  /** Plan, repasos e historial de cada unidad con plan, o el error al leer study/ (HU-08). */
+  const [vistas, setVistas] = useState<Record<string, VistaUnidad>>({});
+  const [erroresVista, setErroresVista] = useState<Record<string, string>>({});
+  /** Subtema cuya lectura está abierta en la unidad activa (vista "reading"). */
+  const [lectura, setLectura] = useState<string | null>(null);
 
   // Pantalla de carga: el backend verifica el agente (HU-01) y lee las unidades de estudio (HU-05).
   useEffect(() => {
@@ -45,6 +53,17 @@ export default function App() {
     });
   }, []);
 
+  // Lee study/ de las unidades con plan que todavía no se leyeron (al arrancar y al terminar una inicialización).
+  useEffect(() => {
+    for (const u of unidades) {
+      if (!u.tiene_plan || vistas[u.id] || erroresVista[u.id]) continue;
+      leerUnidad(u.id).then((r) => {
+        if (r.status === "ok") setVistas((v) => ({ ...v, [u.id]: r.data }));
+        else setErroresVista((e) => ({ ...e, [u.id]: r.error.tipo === "PlanInvalido" ? r.error.detalle.mensaje : r.error.tipo === "Io" ? r.error.detalle : r.error.tipo }));
+      });
+    }
+  }, [unidades, vistas, erroresVista]);
+
   if (errorInicio) return <div className="flex h-full items-center justify-center p-8 text-center text-alert">No se pudo preparar el entorno: {errorInicio}</div>;
   if (!agentes) return <PantallaCarga />;
 
@@ -53,16 +72,22 @@ export default function App() {
   const abrirAgregar = (origen: string) => setModal({ tipo: conectado ? "agregar" : "conectar", origen });
   const cerrarModal = () => setModal(null);
   const abrirUnidad = (id: string) => { setUnidadActiva(id); setView("summary"); };
+  const abrirLectura = (id: string, subtema: string) => { setUnidadActiva(id); setLectura(subtema); setView("reading"); };
 
   const unidad = unidades.find((u) => u.id === unidadActiva) ?? null;
   // El chat pertenece a una unidad de estudio (su conversación); fuera de una unidad no se muestra.
   const enInicializacion = inicializando != null && unidad?.id === inicializando;
   const enUnidad = unidad != null && !enInicializacion && (view === "summary" || view === "reading" || view === "quiz");
   const reemplazar = (u: Unidad) => setUnidades(unidades.map((x) => (x.id === u.id ? u : x)));
+  const vista = unidad ? vistas[unidad.id] : undefined;
+  const temaLectura = vista?.plan.temas.find((t) => t.subtemas.some((s) => s.id === lectura));
+  const subtemaLectura = temaLectura?.subtemas.find((s) => s.id === lectura);
   const crumbs = view === "settings" ? ["Configuración"]
     : view === "calendar" ? ["Calendario"]
     : unidad && enInicializacion ? [unidad.nombre, "Plan de estudio"]
-    : unidad ? [unidad.nombre, { summary: "Resumen", reading: "Lectura", quiz: "Quiz" }[view]]
+    : unidad && view === "reading" && subtemaLectura ? [unidad.nombre, `${subtemaLectura.id} ${subtemaLectura.titulo}`]
+    : unidad && view === "summary" ? [unidad.nombre]
+    : unidad ? [unidad.nombre, { reading: "Lectura", quiz: "Quiz" }[view as "reading" | "quiz"]]
     : ["Inicio"];
 
   return (
@@ -75,15 +100,16 @@ export default function App() {
         unidades={unidades} unidadActiva={unidadActiva} view={view} pendingReviews={pendingReviewsToday}
         locked={enInicializacion ? "Navegación bloqueada mientras se arma el plan" : view === "quiz" ? "Navegación bloqueada durante el cuestionario" : null}
         onNavigate={setView} onOpenUnidad={abrirUnidad}
+        vistas={vistas} lecturaActiva={lectura} onLectura={abrirLectura}
         onAgregarUnidad={abrirAgregar} origenModal={modal?.origen ?? null} onOpenSettings={irAConfiguracion} />
       </motion.div>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar debajoDeLosBotones={!barra.fija} crumbs={crumbs} progress={unidad?.tiene_plan ? progress : null} reviews={unidad?.tiene_plan ? dailyReviews : null} />
+        <TopBar debajoDeLosBotones={!barra.fija} crumbs={crumbs} reviews={unidad?.tiene_plan ? dailyReviews : null} tutor={enUnidad ? tutor : null} />
         <div className="flex min-h-0 flex-1">
           <main className="min-w-0 flex-1 overflow-y-auto px-9 pt-8 pb-10">
             {/* Cada vista o unidad nueva entra con un fundido (TEC-09). */}
-            <motion.div key={`${view}-${unidadActiva}-${enInicializacion}`} {...aparecer} className="h-full">
+            <motion.div key={`${view}-${unidadActiva}-${enInicializacion}-${view === "reading" ? lectura : ""}`} {...aparecer} className="h-full">
             {view === "summary" && !unidad && <SinUnidades onAgregar={abrirAgregar} origenModal={modal?.origen ?? null} />}
             {view === "summary" && unidad && enInicializacion && (
               <InicializacionView unidad={unidad}
@@ -91,11 +117,13 @@ export default function App() {
                 onCancelada={() => setInicializando(null)} />
             )}
             {view === "summary" && unidad && !enInicializacion && (unidad.tiene_plan
-              ? <ResumenConPlan unidad={unidad} />
+              ? (vista ? <PanelUnidad unidad={unidad} vista={vista} onLectura={(sub) => abrirLectura(unidad.id, sub)} />
+                : erroresVista[unidad.id] ? <p role="alert" className="text-[13.5px] whitespace-pre-line text-alert">No se pudieron leer los archivos de study/:{"\n"}{erroresVista[unidad.id]}</p>
+                : null)
               : <ResumenSinPlan unidad={unidad}
                   origenModal={modal?.origen ?? null}
                   onInicializar={(origen) => (conectado ? setInicializando(unidad.id) : setModal({ tipo: "conectar", origen }))} />)}
-            {view === "reading" && <ReadingView onFinish={() => setView("quiz")} />}
+            {view === "reading" && unidad && temaLectura && subtemaLectura && <LecturaView unidad={unidad} tema={temaLectura} subtema={subtemaLectura} />}
             {view === "quiz" && (
               <RequiereAgente conectado={conectado} onIrAConfiguracion={irAConfiguracion} className="min-h-full">
                 <QuizView question={currentQuestion} elapsedLabel="0:42" onAnswer={() => setView("summary")} />
@@ -106,9 +134,12 @@ export default function App() {
             </motion.div>
           </main>
           {enUnidad && (
-            <RequiereAgente conectado={conectado} onIrAConfiguracion={irAConfiguracion} className="flex shrink-0">
-              <ChatPanel key={unidad.id} initialMessages={[]} quizActive={view === "quiz"} />
-            </RequiereAgente>
+            // Al ocultarlo se achica a 0, como la barra lateral; el chat conserva su ancho adentro.
+            <motion.div className="flex shrink-0 justify-end overflow-hidden" initial={false} animate={{ width: tutor.visible ? 340 : 0 }} transition={resorte}>
+              <RequiereAgente conectado={conectado} onIrAConfiguracion={irAConfiguracion} className="flex shrink-0">
+                <ChatPanel key={unidad.id} initialMessages={[]} quizActive={view === "quiz"} />
+              </RequiereAgente>
+            </motion.div>
           )}
         </div>
       </div>

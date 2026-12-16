@@ -59,9 +59,13 @@ pub enum ErrorApp {
     /// El ID de la unidad de estudio no es un nombre de carpeta válido.
     #[error("ID de unidad de estudio inválido")]
     UnidadInvalida,
-    /// El plan de estudio no tiene el formato esperado (CU-02 p.10 alt.).
+    /// Los archivos de `study/` no tienen el formato esperado (CU-02 p.10 alt., TEC-03).
+    /// El mensaje lista archivo, línea y qué está mal.
     #[error("plan inválido: {mensaje}")]
     PlanInvalido { mensaje: String },
+    /// El subtema no existe o su lectura todavía no se generó (HU-08).
+    #[error("la lectura del subtema {subtema} no está disponible")]
+    LecturaNoDisponible { subtema: String },
 }
 
 impl From<std::io::Error> for ErrorApp {
@@ -85,7 +89,8 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::inicializacion::inicializar_plan,
             crate::inicializacion::responder_inicializacion,
             crate::inicializacion::cancelar_inicializacion,
-            crate::inicializacion::leer_plan,
+            crate::lecturas::leer_unidad,
+            crate::lecturas::leer_lectura,
         ])
         .events(collect_events![crate::inicializacion::EventoInicializacion])
         .typ::<ErrorApp>()

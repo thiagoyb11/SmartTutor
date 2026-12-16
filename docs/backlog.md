@@ -174,6 +174,16 @@ Pedido del Estudiante (2026-12-14): animaciones simples en toda la app, que no s
 - [x] Las animaciones usan Motion (decisión del Estudiante, 2026-12-15).
 - [x] Con "Reducir movimiento" activado en el sistema, las animaciones se desactivan.
 
+### TEC-10 Modo oscuro
+**Prioridad:** Media · **Estimación:** 3 · **Depende de:** —
+
+Pedido del Estudiante (2026-12-15): la interfaz clara cansa la vista de noche.
+
+- [ ] Toda la interfaz tiene una versión oscura: Sidebar, TopBar, paneles, modales, chat y calendario.
+- [ ] Las lecturas también: código (tema oscuro de Shiki), diagramas Mermaid, fórmulas KaTeX, callouts y tablas.
+- [ ] Se respeta el contraste mínimo de lectura en los dos temas.
+- [ ] A definir con el Estudiante: si sigue la apariencia del sistema, si tiene un selector manual en Configuración, o ambos.
+
 ---
 
 ## EP-01 Configuración
@@ -279,10 +289,15 @@ Como Estudiante, quiero sumar material nuevo sin perder lo que ya estudié.
 
 Como Estudiante, quiero releer cualquier lectura ya generada, para repasar cuando quiera.
 
-- [ ] Cada lectura se lista con id, título y estado (pendiente, en curso, aprobado, con deuda) (CU-16 p.1).
-- [ ] Se renderiza desde Markdown con título, tema, tiempo, fuente y secciones, y se actualiza el breadcrumb (CU-16 p.3).
-- [ ] Una lectura no generada muestra "Esta lectura se genera cuando empieces el subtema" (CU-16 p.2 alt.).
-- [ ] Durante un cuestionario el Sidebar está bloqueado (RN-12).
+- [x] Cada lectura generada se lista con id, título y un ícono de estado: check verde (aprobado), x roja (con deuda) o "…" azul (en curso). El ícono va solo, sin círculo, con un resplandor suave de su color (CU-16 p.1; decisión del Estudiante, 2026-12-15).
+- [x] Los temas son rótulos, no carpetas: las lecturas van todas en un mismo nivel de sangría y los títulos largos se cortan con un tooltip, para no tener scroll horizontal. Los temas sin lecturas generadas no aparecen (decisión del Estudiante, 2026-12-15).
+- [x] Las lecturas no generadas (pendientes) no aparecen en el árbol; solo se ven en el Plan, con "-" azul, y no se pueden abrir (reemplaza CU-16 p.2 alt.; decisión del Estudiante, 2026-12-15).
+- [x] Al clickear la unidad se abre su panel con las pestañas Inicio, Plan (todo list) e Historial (decisión del Estudiante, 2026-12-15). Las estadísticas reales de Inicio llegan con TEC-04 y HU-35.
+- [x] La lectura se renderiza desde Markdown y se actualiza el breadcrumb; el estado, los puntajes, la fecha, el tiempo y la fuente se muestran en una columna aparte del texto (CU-16 p.3; decisión del Estudiante, 2026-12-15).
+- [x] La lectura admite Markdown con GFM, LaTeX (KaTeX, con química mhchem), Mermaid, código con colores, callouts de Obsidian y resaltado `==…==` (Streamdown; decisión del Estudiante, 2026-12-15). Tablas, código y diagramas se muestran sin marco ni botones de copiar, descargar o pantalla completa.
+- [x] Con poco ancho, la columna de estado y fuente pasa arriba del texto (decisión del Estudiante, 2026-12-15).
+- [x] El chat del tutor se muestra u oculta con un botón al final de la TopBar o con ⌘J, y se recuerda entre sesiones (decisión del Estudiante, 2026-12-15).
+- [x] Durante un cuestionario el Sidebar está bloqueado (RN-12).
 
 ### HU-09 Buscar unidades de estudio y lecturas
 **CU:** CU-16 · **Prioridad:** Media · **Estimación:** 3 · **Depende de:** HU-08, SPK-10
@@ -335,6 +350,7 @@ Como Estudiante, quiero responder unas preguntas antes de leer, para saber qué 
 - [ ] La lectura aparece en el Sidebar como "en curso".
 - [ ] "Terminé de leer" pasa al recuerdo libre (CU-06 p.7).
 - [ ] Opción de estudiar del material original: se indica archivo y páginas (CU-06 p.6 alt.).
+- [ ] La skill del agente le indica qué sintaxis puede usar en las lecturas, porque la app la muestra (HU-08): Markdown con tablas, tareas y notas al pie; fórmulas LaTeX (`$…$` y `$$…$$`) y química (`\ce{…}`); diagramas Mermaid; código con lenguaje; callouts de Obsidian (`> [!tip] Título`) y resaltado (`==texto==`). Ejemplo en `docs/ejemplos/lectura-de-prueba.md`.
 
 ### HU-15 Recuerdo libre
 **CU:** CU-06 · **Prioridad:** Alta · **Estimación:** 3 · **Depende de:** HU-14, TEC-07
@@ -615,6 +631,7 @@ Si se cambia algo acá, hay que reflejarlo a mano en Jira (o al revés): no hay 
 | TEC-07 | [SMARTT-27](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-27) |
 | TEC-08 | [SMARTT-49](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-49) |
 | TEC-09 | [SMARTT-71](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-71) |
+| TEC-10 | [SMARTT-72](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-72) |
 | HU-01 | [SMARTT-12](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-12) |
 | HU-02 | [SMARTT-13](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-13) |
 | HU-03 | [SMARTT-14](https://thiagoyorisbertschi.atlassian.net/browse/SMARTT-14) |

@@ -4,6 +4,12 @@
 @import "@fontsource/inter/700.css";
 @import "tailwindcss";
 
+/* Streamdown y sus plugins (HU-08): Tailwind tiene que ver las clases que usan. */
+@source "../node_modules/streamdown/dist/*.js";
+@source "../node_modules/@streamdown/code/dist/*.js";
+@source "../node_modules/@streamdown/math/dist/*.js";
+@source "../node_modules/@streamdown/mermaid/dist/*.js";
+
 /* Tokens de diseño (boceto confirmado 2026-12-05). Generan utilidades: bg-surface, text-ink-muted, rounded-card, shadow-card… */
 @theme {
   --font-sans: "Inter", system-ui, sans-serif;
@@ -40,6 +46,15 @@
 
   --shadow-card: 0 1px 2px rgb(35 38 59 / 0.05), 0 6px 20px rgb(35 38 59 / 0.05);
   --shadow-pill: 0 1px 3px rgb(35 38 59 / 0.08);
+
+  /* Nombres de shadcn/ui que usa Streamdown, apuntando a la paleta de la app. */
+  --color-background: var(--color-surface);
+  --color-foreground: var(--color-ink);
+  --color-muted: var(--color-control);
+  --color-muted-foreground: var(--color-ink-muted);
+  --color-border: var(--color-line);
+  --color-primary: var(--color-ink);
+  --color-primary-foreground: #ffffff;
 }
 
 html, body, #root { height: 100%; }
@@ -74,3 +89,25 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; }
 }
+
+/* Lecturas (HU-08): títulos, callouts de Obsidian y resaltado. */
+.lectura h1 { font-size: 28px; font-weight: 700; line-height: 1.2; color: var(--color-ink); }
+.lectura h2 { margin-top: 1.75rem; font-size: 20px; font-weight: 600; color: var(--color-ink); }
+.lectura h3 { margin-top: 1.25rem; font-size: 17px; font-weight: 600; color: var(--color-ink); }
+.lectura strong { color: var(--color-ink); }
+.lectura mark { background: #fff2a8; color: inherit; border-radius: 3px; padding: 0 2px; }
+.lectura .callout { --callout: #2563eb; margin: 1rem 0; border: 1px solid color-mix(in srgb, var(--callout) 25%, transparent); border-left: 3px solid var(--callout); border-radius: 12px; background: color-mix(in srgb, var(--callout) 6%, white); padding: 10px 14px; font-style: normal; }
+.lectura .callout-title { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--callout); }
+.lectura .callout-title p { margin: 0; }
+.lectura .callout-content > :first-child { margin-top: 6px; }
+.lectura .callout:has(.callout-title:is(.tip, .hint, .important, .success, .check, .done)) { --callout: #059669; }
+.lectura .callout:has(.callout-title:is(.warning, .caution, .attention, .question, .help, .faq)) { --callout: #d97706; }
+.lectura .callout:has(.callout-title:is(.danger, .error, .failure, .fail, .missing, .bug)) { --callout: #dc2626; }
+.lectura .callout:has(.callout-title:is(.example, .quote, .cite)) { --callout: #7c3aed; }
+.lectura .callout:has(.callout-title:is(.abstract, .summary, .tldr, .todo)) { --callout: #0891b2; }
+
+/* Sin el marco de Streamdown alrededor de tablas, código y diagramas: cada bloque queda con un solo borde. */
+.lectura :is([data-streamdown="table-wrapper"], [data-streamdown="code-block"], [data-streamdown="mermaid-block"]) {
+  border: 0; background: transparent; padding: 0; gap: 0;
+}
+.lectura :is([data-streamdown="code-block-header"], [data-streamdown="mermaid-block"] > div:first-child) { display: none; }

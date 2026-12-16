@@ -30,8 +30,10 @@ export const commands = {
 	responderInicializacion: (unidad: string, respuestas: RespuestaInicio[], options?: InvokeOptions) => typedError<null, ErrorApp>(__TAURI_INVOKE("responder_inicializacion", { unidad, respuestas }, options)),
 	/** "Cancelar": termina el agente sin escribir el plan y descarta la conversación. */
 	cancelarInicializacion: (unidad: string, options?: InvokeOptions) => typedError<null, ErrorApp>(__TAURI_INVOKE("cancelar_inicializacion", { unidad }, options)),
-	/** Plan de la unidad, para el Resumen. */
-	leerPlan: (unidad: string, options?: InvokeOptions) => typedError<Plan_Serialize, ErrorApp>(__TAURI_INVOKE("leer_plan", { unidad }, options)),
+	/** Lee y valida `study/` entero (la misma validación del fin de cada paso). */
+	leerUnidad: (unidad: string, options?: InvokeOptions) => typedError<VistaUnidad_Serialize, ErrorApp>(__TAURI_INVOKE("leer_unidad", { unidad }, options)),
+	/** Texto Markdown de la lectura de un subtema, sin el frontmatter. */
+	leerLectura: (unidad: string, subtema: string, options?: InvokeOptions) => typedError<string, ErrorApp>(__TAURI_INVOKE("leer_lectura", { unidad, subtema }, options)),
 };
 
 /** Events */
@@ -86,6 +88,13 @@ export type AgenteConectado_Deserialize = {
 export type AgenteConectado_Serialize = {
 	tipo: TipoAgente,
 	modelo: string | null,
+};
+
+export type Aprendido = {
+	id: string,
+	concepto: string,
+	subtema: string,
+	aprendido_el: string,
 };
 
 /**  Un archivo a copiar: de dónde viene y dónde queda dentro de la unidad. */
@@ -178,9 +187,16 @@ export type ErrorApp =
 } } | 
 /**  El ID de la unidad de estudio no es un nombre de carpeta válido. */
 { tipo: "UnidadInvalida" } | 
-/**  El plan de estudio no tiene el formato esperado (CU-02 p.10 alt.). */
+/**
+ *  Los archivos de `study/` no tienen el formato esperado (CU-02 p.10 alt., TEC-03).
+ *  El mensaje lista archivo, línea y qué está mal.
+ */
 { tipo: "PlanInvalido"; detalle: {
 	mensaje: string,
+} } | 
+/**  El subtema no existe o su lectura todavía no se generó (HU-08). */
+{ tipo: "LecturaNoDisponible"; detalle: {
+	subtema: string,
 } };
 
 /**  Estado de los agentes que ve el frontend. */
@@ -269,6 +285,18 @@ export type Factor = {
 	actual: number | null,
 	inicial: number | null,
 	mediciones: number,
+};
+
+/**  Una fila del historial. Los textos los arma el motor (TEC-04). */
+export type FilaLog = {
+	fecha: string,
+	/**  `subtema`, `repaso`, `quiz intermedio`, `examen final`… */
+	actividad: string,
+	/**  `1.2`, `T1`, `6 conceptos`, `todo`… */
+	alcance: string,
+	resultado: string,
+	calibracion: string,
+	tiempo: string,
 };
 
 /**  Datos de un agente para mostrarlo en Configuración. */
@@ -372,6 +400,13 @@ export type PreguntaInicio_Serialize = {
 	multiple: boolean,
 };
 
+/**  De más grave a menos, como `PRIORITIES` de study.py. */
+export type Prioridad = 
+/**  Error con confianza alta (RN-09). */
+"FalsaSeguridad" | "Normal" | 
+/**  Acierto con confianza baja. */
+"Fragil";
+
 export type ProblemaAgente = {
 	tipo: TipoAgente,
 	error: ErrorApp,
@@ -384,6 +419,37 @@ export type ProblemaAgente = {
 export type Registro = {
 	fecha: string,
 	resultado: string,
+};
+
+/**  Un concepto en la cola de repaso. */
+export type Repaso = Repaso_Serialize | Repaso_Deserialize;
+
+/**  Un concepto en la cola de repaso. */
+export type Repaso_Deserialize = {
+	/**  `r12`. */
+	id: string,
+	concepto: string,
+	subtema: string,
+	prioridad: Prioridad,
+	/**  Aciertos seguidos. */
+	racha: number,
+	/**  Fecha del próximo repaso. */
+	proximo: string,
+	ultimo?: UltimoResultado | null,
+};
+
+/**  Un concepto en la cola de repaso. */
+export type Repaso_Serialize = {
+	/**  `r12`. */
+	id: string,
+	concepto: string,
+	subtema: string,
+	prioridad: Prioridad,
+	/**  Aciertos seguidos. */
+	racha: number,
+	/**  Fecha del próximo repaso. */
+	proximo: string,
+	ultimo: UltimoResultado | null,
 };
 
 /**  Respuesta del Estudiante a una pregunta. */
@@ -415,6 +481,18 @@ export type Resultado_Serialize = {
 	fecha: string,
 	/**  `None`: `tiempo no medido` (la medición se descartó). */
 	tiempo: TiempoMedido | null,
+};
+
+export type Reviews = Reviews_Serialize | Reviews_Deserialize;
+
+export type Reviews_Deserialize = {
+	cola: Repaso_Deserialize[],
+	aprendidos: Aprendido[],
+};
+
+export type Reviews_Serialize = {
+	cola: Repaso_Serialize[],
+	aprendidos: Aprendido[],
 };
 
 /**  Resultado de revisar lo que se soltó. */
@@ -501,6 +579,14 @@ export type TipoPregunta = "fecha" | "opcion" | "texto";
 /**  Tipo de unidad: solo descriptivo, no cambia ningún comportamiento. */
 export type TipoUnidad = "Materia" | "Tema" | "UnidadTematica" | "Otro";
 
+/**  `✅ conf 3 · 2026-11-30`. */
+export type UltimoResultado = {
+	correcta: boolean,
+	/**  Confianza de 1 a 4. */
+	confianza: number,
+	fecha: string,
+};
+
 /**  Una unidad de estudio, como la ve el frontend. */
 export type Unidad = Unidad_Serialize | Unidad_Deserialize;
 
@@ -524,6 +610,27 @@ export type Unidad_Serialize = {
 	fecha_examen: string | null,
 	/**  Ya tiene plan de estudio (se inicializó). */
 	tiene_plan: boolean,
+};
+
+/**  Datos del panel de la unidad (pestañas Inicio, Plan e Historial) y del árbol del Sidebar. */
+export type VistaUnidad = VistaUnidad_Serialize | VistaUnidad_Deserialize;
+
+/**  Datos del panel de la unidad (pestañas Inicio, Plan e Historial) y del árbol del Sidebar. */
+export type VistaUnidad_Deserialize = {
+	plan: Plan_Deserialize,
+	reviews: Reviews_Deserialize,
+	log: FilaLog[],
+	/**  Subtemas cuya lectura ya se generó y se puede abrir. */
+	lecturas: string[],
+};
+
+/**  Datos del panel de la unidad (pestañas Inicio, Plan e Historial) y del árbol del Sidebar. */
+export type VistaUnidad_Serialize = {
+	plan: Plan_Serialize,
+	reviews: Reviews_Serialize,
+	log: FilaLog[],
+	/**  Subtemas cuya lectura ya se generó y se puede abrir. */
+	lecturas: string[],
 };
 
 /* Tauri Specta runtime */

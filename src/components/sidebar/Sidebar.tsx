@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import type { Unidad } from "../../api";
+import type { Unidad, VistaUnidad } from "../../api";
 import { resorte } from "../ui/animacion";
 import type { ViewId } from "../../types";
 import { Badge } from "../ui/Badge";
@@ -9,10 +9,11 @@ import { SidebarGroup } from "./SidebarGroup";
 import { SidebarItem } from "./SidebarItem";
 import { SidebarSearch } from "./SidebarSearch";
 import { SidebarSectionLabel } from "./SidebarSectionLabel";
+import { ArbolLecturas } from "./ArbolLecturas";
 
 const ORIGEN_MAS = "origen-agregar-unidad";
 
-export function Sidebar({ modo, onEntrar, onSalir, unidades, unidadActiva, view, pendingReviews, locked, onNavigate, onOpenUnidad, onAgregarUnidad, origenModal, onOpenSettings }: {
+export function Sidebar({ modo, onEntrar, onSalir, unidades, unidadActiva, view, pendingReviews, locked, onNavigate, onOpenUnidad, onAgregarUnidad, origenModal, onOpenSettings, vistas, lecturaActiva, onLectura }: {
   /** Fija en su lugar, asomada encima del contenido u oculta (ver useBarraLateral). */
   modo: "fija" | "asomada" | "oculta";
   onEntrar: () => void;
@@ -29,6 +30,11 @@ export function Sidebar({ modo, onEntrar, onSalir, unidades, unidadActiva, view,
   /** Botón del que salió el modal abierto, si hay uno (morph, TEC-09). */
   origenModal: string | null;
   onOpenSettings: () => void;
+  /** Plan y lecturas de cada unidad con plan (HU-08). */
+  vistas: Record<string, VistaUnidad>;
+  /** Subtema cuya lectura está abierta en la unidad activa, o `null`. */
+  lecturaActiva: string | null;
+  onLectura: (unidad: string, subtema: string) => void;
 }) {
   return (
     <motion.aside inert={modo === "oculta"} aria-hidden={modo === "oculta"}
@@ -59,9 +65,13 @@ export function Sidebar({ modo, onEntrar, onSalir, unidades, unidadActiva, view,
       <div className="flex min-h-0 flex-col gap-1 overflow-y-auto">
         {unidades.length === 0 && <p className="px-2.5 text-[13px] text-ink-faint">Todavía no agregaste ninguna.</p>}
         {unidades.map((u) => (
-          <SidebarGroup key={u.id} label={u.nombre} defaultOpen={u.id === unidadActiva}>
-            <SidebarItem nested label="Resumen" active={view === "summary" && unidadActiva === u.id}
-              onClick={() => onOpenUnidad(u.id)} />
+          // El nombre abre el panel de la unidad; debajo, sus lecturas generadas.
+          <SidebarGroup key={u.id} label={u.nombre} defaultOpen={u.id === unidadActiva}
+            activo={view === "summary" && unidadActiva === u.id} onAbrir={() => onOpenUnidad(u.id)}>
+            {vistas[u.id] && (
+              <ArbolLecturas vista={vistas[u.id]} lecturaActiva={view === "reading" && unidadActiva === u.id ? lecturaActiva : null}
+                onLectura={(s) => onLectura(u.id, s)} />
+            )}
           </SidebarGroup>
         ))}
       </div>

@@ -115,8 +115,19 @@ export function cancelarInicializacion(unidad: string): Promise<Resultado<null>>
   return commands.cancelarInicializacion(unidad);
 }
 
-export function leerPlan(unidad: string): Promise<Resultado<Plan>> {
-  return commands.leerPlan(unidad);
+// Lecturas y panel de la unidad (HU-08).
+
+import type { EstadoSubtema, FilaLog, Repaso, VistaUnidad } from "./bindings";
+export type { EstadoSubtema, FilaLog, Repaso, VistaUnidad };
+
+/** Plan, repasos, historial y lecturas disponibles; valida study/ entero. */
+export function leerUnidad(unidad: string): Promise<Resultado<VistaUnidad>> {
+  return commands.leerUnidad(unidad);
+}
+
+/** Markdown de la lectura de un subtema, sin frontmatter. */
+export function leerLectura(unidad: string, subtema: string): Promise<Resultado<string>> {
+  return commands.leerLectura(unidad, subtema);
 }
 
 /** Pasos de la inicialización de una unidad. Devuelve la función para dejar de escuchar. */
