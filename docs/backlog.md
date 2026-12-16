@@ -293,10 +293,9 @@ Como Estudiante, quiero releer cualquier lectura ya generada, para repasar cuand
 - [x] Los temas son rótulos, no carpetas: las lecturas van todas en un mismo nivel de sangría y los títulos largos se cortan con un tooltip, para no tener scroll horizontal. Los temas sin lecturas generadas no aparecen (decisión del Estudiante, 2026-12-15).
 - [x] Las lecturas no generadas (pendientes) no aparecen en el árbol; solo se ven en el Plan, con "-" azul, y no se pueden abrir (reemplaza CU-16 p.2 alt.; decisión del Estudiante, 2026-12-15).
 - [x] Al clickear la unidad se abre su panel con las pestañas Inicio, Plan (todo list) e Historial (decisión del Estudiante, 2026-12-15). Las estadísticas reales de Inicio llegan con TEC-04 y HU-35.
-- [x] La lectura se renderiza desde Markdown y se actualiza el breadcrumb; el estado, los puntajes, la fecha, el tiempo y la fuente se muestran en una columna aparte del texto (CU-16 p.3; decisión del Estudiante, 2026-12-15).
+- [x] La lectura se renderiza desde Markdown y se actualiza el breadcrumb; el estado, el tema, los puntajes, las fechas, el tiempo y la fuente se muestran en una sola tarjeta con íconos, entre el título y el texto (CU-16 p.3; decisión del Estudiante, 2026-12-15).
 - [x] La lectura admite Markdown con GFM, LaTeX (KaTeX, con química mhchem), Mermaid, código con colores, callouts de Obsidian y resaltado `==…==` (Streamdown; decisión del Estudiante, 2026-12-15). Tablas, código y diagramas se muestran sin marco ni botones de copiar, descargar o pantalla completa.
-- [x] Con poco ancho, la columna de estado y fuente pasa arriba del texto (decisión del Estudiante, 2026-12-15).
-- [x] El chat del tutor se muestra u oculta con un botón al final de la TopBar o con ⌘J, y se recuerda entre sesiones (decisión del Estudiante, 2026-12-15).
+- [x] Cerrado, el chat del tutor es una pestaña abajo a la derecha, como las de un navegador; se abre con un clic o ⌘J y se recuerda si quedó abierto. Con la zona de contenido de 1240 px o más, abierto es una columna a la derecha y el contenido se corre para dejarle lugar. Por debajo, es un panel que crece hacia arriba: desde la barra de arriba se arrastra y queda flotante dentro de la app, y el ícono de arrastre pasa a ser una X que lo devuelve a su esquina, cerrado. Al cambiar de unidad o de forma vuelve a su esquina (decisiones del Estudiante, 2026-12-15 y 2026-12-16). La mascota del tutor queda pendiente de diseño.
 - [x] Durante un cuestionario el Sidebar está bloqueado (RN-12).
 
 ### HU-09 Buscar unidades de estudio y lecturas

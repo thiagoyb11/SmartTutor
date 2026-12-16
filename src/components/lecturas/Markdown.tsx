@@ -1,19 +1,20 @@
 import { Streamdown, defaultRehypePlugins, defaultRemarkPlugins } from "streamdown";
 import { code } from "@streamdown/code";
 import { createMathPlugin } from "@streamdown/math";
-import { mermaid } from "@streamdown/mermaid";
 import remarkCallouts from "@portaljs/remark-callouts";
 import remarkMarkers from "remark-flexible-markers";
 import "katex/contrib/mhchem"; // química: \ce{H2O}, reacciones (lo registra en el KaTeX de @streamdown/math)
 import "katex/dist/katex.min.css";
 import "streamdown/styles.css";
+import { DiagramaMermaid } from "./DiagramaMermaid";
 
 // Render de las lecturas (HU-08): Streamdown trae Markdown con GFM, LaTeX (KaTeX),
 // Mermaid y código con colores (Shiki). Se le suman, como en Obsidian, los callouts
 // (`> [!warning] Título`) y el resaltado (`==texto==`).
 
 const math = createMathPlugin({ singleDollarTextMath: true }); // `$x$` en línea, como en Obsidian
-const plugins = { code, math, mermaid };
+// Los diagramas los dibuja DiagramaMermaid (al abrir la lectura), no el plugin de Streamdown.
+const plugins = { code, math, renderers: [{ language: "mermaid", component: DiagramaMermaid }] };
 
 const remarkPlugins = [...Object.values(defaultRemarkPlugins), remarkCallouts, remarkMarkers];
 

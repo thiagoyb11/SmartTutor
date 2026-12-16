@@ -10,7 +10,8 @@ import { QuizView } from "./components/quiz/QuizView";
 import { BotonBarraLateral } from "./components/sidebar/BotonBarraLateral";
 import { Sidebar } from "./components/sidebar/Sidebar";
 import { useBarraLateral } from "./components/sidebar/useBarraLateral";
-import { usePanelTutor } from "./components/chat/usePanelTutor";
+import { ANCHO_CHAT, ChatFlotante } from "./components/chat/ChatFlotante";
+import { useChatTutor } from "./components/chat/useChatTutor";
 import { TopBar } from "./components/topbar/TopBar";
 import { AgregarUnidadModal } from "./components/unidades/AgregarUnidadModal";
 import { CalendarioUnidades } from "./components/unidades/CalendarioUnidades";
@@ -34,7 +35,10 @@ export default function App() {
   const [inicializando, setInicializando] = useState<string | null>(null);
   const [errorInicio, setErrorInicio] = useState<string | null>(null);
   const barra = useBarraLateral();
-  const tutor = usePanelTutor();
+  // Zona debajo de la TopBar: el chat flotante no puede salir de acá.
+  // Es estado y no un ref: aparece después de la pantalla de carga y hay que medirla recién ahí.
+  const [areaContenido, setAreaContenido] = useState<HTMLDivElement | null>(null);
+  const chat = useChatTutor(areaContenido);
   /** Plan, repasos e historial de cada unidad con plan, o el error al leer study/ (HU-08). */
   const [vistas, setVistas] = useState<Record<string, VistaUnidad>>({});
   const [erroresVista, setErroresVista] = useState<Record<string, string>>({});
@@ -105,8 +109,8 @@ export default function App() {
       </motion.div>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar debajoDeLosBotones={!barra.fija} crumbs={crumbs} reviews={unidad?.tiene_plan ? dailyReviews : null} tutor={enUnidad ? tutor : null} />
-        <div className="flex min-h-0 flex-1">
+        <TopBar debajoDeLosBotones={!barra.fija} crumbs={crumbs} reviews={unidad?.tiene_plan ? dailyReviews : null} />
+        <div ref={setAreaContenido} className="relative flex min-h-0 flex-1">
           <main className="min-w-0 flex-1 overflow-y-auto px-9 pt-8 pb-10">
             {/* Cada vista o unidad nueva entra con un fundido (TEC-09). */}
             <motion.div key={`${view}-${unidadActiva}-${enInicializacion}-${view === "reading" ? lectura : ""}`} {...aparecer} className="h-full">
@@ -133,13 +137,15 @@ export default function App() {
             {view === "settings" && <ConfiguracionView estado={agentes} onCambio={setAgentes} />}
             </motion.div>
           </main>
+          {/* Lugar de la columna del chat: con la ventana grande, el contenido se corre para dejarlo. */}
+          <motion.div className="shrink-0" initial={false} transition={resorte}
+            animate={{ width: enUnidad && chat.columna && chat.abierto ? ANCHO_CHAT : 0 }} />
           {enUnidad && (
-            // Al ocultarlo se achica a 0, como la barra lateral; el chat conserva su ancho adentro.
-            <motion.div className="flex shrink-0 justify-end overflow-hidden" initial={false} animate={{ width: tutor.visible ? 340 : 0 }} transition={resorte}>
-              <RequiereAgente conectado={conectado} onIrAConfiguracion={irAConfiguracion} className="flex shrink-0">
+            <ChatFlotante area={areaContenido} unidad={unidad.id} abierto={chat.abierto} columna={chat.columna} onAbrir={chat.abrir} onCerrar={chat.cerrar}>
+              <RequiereAgente conectado={conectado} onIrAConfiguracion={irAConfiguracion} className="flex min-h-0 flex-1">
                 <ChatPanel key={unidad.id} initialMessages={[]} quizActive={view === "quiz"} />
               </RequiereAgente>
-            </motion.div>
+            </ChatFlotante>
           )}
         </div>
       </div>

@@ -8,8 +8,8 @@ import { ChatMessage } from "./ChatMessage";
 export function ChatPanel({ initialMessages, quizActive }: { initialMessages: ChatMessageData[]; quizActive: boolean }) {
   const [messages, setMessages] = useState(initialMessages);
   return (
-    <aside className="flex w-[340px] shrink-0 flex-col border-l border-line bg-chat">
-      <div className="border-b border-line px-5 py-4 text-[15px] font-semibold">Tutor</div>
+    // Solo el contenido: el marco, la barra de arriba y la posición los pone ChatFlotante.
+    <div className="flex min-h-0 w-full flex-1 flex-col">
       {quizActive && (
         <div className="mx-4 mt-3.5 rounded-[10px] bg-notice-bg px-3 py-2.5 text-[12.5px] text-notice-ink">
           Durante el quiz el tutor da pistas sin la respuesta. Si pedís una, esa pregunta cuenta con confianza 1.
@@ -24,6 +24,6 @@ export function ChatPanel({ initialMessages, quizActive }: { initialMessages: Ch
         {/* Sin backend todavía: el mensaje solo se agrega localmente. */}
         <ChatInput onSend={(text) => setMessages([...messages, { role: "user", text }])} />
       </div>
-    </aside>
+    </div>
   );
 }

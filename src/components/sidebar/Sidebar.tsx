@@ -13,6 +13,8 @@ import { ArbolLecturas } from "./ArbolLecturas";
 
 const ORIGEN_MAS = "origen-agregar-unidad";
 
+const SOMBRA = "0 12px 32px rgba(15, 23, 42, 0.16)";
+
 export function Sidebar({ modo, onEntrar, onSalir, unidades, unidadActiva, view, pendingReviews, locked, onNavigate, onOpenUnidad, onAgregarUnidad, origenModal, onOpenSettings, vistas, lecturaActiva, onLectura }: {
   /** Fija en su lugar, asomada encima del contenido u oculta (ver useBarraLateral). */
   modo: "fija" | "asomada" | "oculta";
@@ -41,10 +43,12 @@ export function Sidebar({ modo, onEntrar, onSalir, unidades, unidadActiva, view,
       onMouseEnter={modo === "fija" ? undefined : onEntrar} onMouseLeave={modo === "fija" ? undefined : onSalir}
       // Fija: pegada al borde, en el lugar que le reserva App. Asomada u oculta: tarjeta
       // flotante encima del contenido; oculta, afuera de la pantalla a la izquierda.
+      // La sombra es la misma en los dos modos (decisión del Estudiante): acompaña el
+      // movimiento sin aparecer ni desaparecer de golpe.
       initial={false}
       animate={modo === "fija"
-        ? { x: 0, left: 0, top: 0, bottom: 0, borderRadius: 0, boxShadow: "0 0 0 rgba(15, 23, 42, 0)" }
-        : { x: modo === "asomada" ? 0 : -(272 + 24), left: 8, top: 0, bottom: 8, borderRadius: 14, boxShadow: "0 12px 32px rgba(15, 23, 42, 0.16)" }}
+        ? { x: 0, left: 0, top: 0, bottom: 0, borderRadius: 0, boxShadow: SOMBRA }
+        : { x: modo === "asomada" ? 0 : -(272 + 24), left: 8, top: 0, bottom: 8, borderRadius: 14, boxShadow: SOMBRA }}
       transition={resorte}
       className={`fixed z-40 flex w-[272px] flex-col gap-1 overflow-hidden bg-sidebar px-4 pb-4 ${modo === "fija" ? "border-r border-line" : "border border-line"}`}>
       {/* Zona para arrastrar la ventana; los semáforos de macOS se dibujan encima.
