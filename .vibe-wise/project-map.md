@@ -14,6 +14,7 @@ SmartTutor: an app that acts as a shell around a coding agent, turning it into a
 - Agent guardrails: agent must stay within app scope; minimize jailbreak risk.
 - Later: other agents (Codex, local models), app MCP, optional UTN FRSF campus MCP integration.
 - Long term: subscription-hosted model, cloud storage (10 GB), mobile apps.
+- LangChain (learner, 2026-12-17): a local-model adapter would be a learning project, not a product priority. The future web version (about a $6 subscription) would use API models with its own agent built on LangChain/LangGraph. Profit is secondary to the project itself (e.g. presenting at CONNEISI). Details and unconfirmed proposals: ROADMAP.md, "Planes a futuro con LangChain".
 
 ## Language (learner, 2026-12-14)
 Agent reasoning may stay in English (shown as is in the init trace); the agent's final output must be in the language the student chooses. Language is chosen in the app's Configuración; changing it changes every UI component and the language set in the skills' config. Not built initially: everything starts in Spanish (learner).
