@@ -13,7 +13,7 @@ skinparam usecase {
 
 actor "Estudiante" as EST
 actor "Agente IA\n(Codex, modelo local, ...)" as AGT <<sistema externo>>
-actor "Campus Virtual\nUTN FRSF (MCP)" as CAMPUS <<sistema externo>>
+actor "Campus virtual\nMoodle (MCP)" as CAMPUS <<sistema externo>>
 actor "Servicio en la nube\nSmartTutor" as NUBE <<sistema externo>>
 
 rectangle "SmartTutor (versiones futuras)" {

@@ -30,7 +30,7 @@ El sistema es **SmartTutor**: frontend (React) + backend (Rust/Tauri). Dentro de
 | **Estudiante** | Principal, humano | Usuario de la app. Carga el material de cada examen (PDFs, slides, apuntes, exámenes viejos), que la app copia a una carpeta propia por unidad de estudio, y tiene Claude Code instalado con su propia sesión iniciada. |
 | **Agente IA (Claude Code + smart-tutor-skills)** | Secundario, sistema externo | Proceso `claude -p` lanzado por el backend y comunicado por stdin/stdout (stream-json). Hace todo el trabajo no determinístico: clasificar el material, dividir en temas/subtemas, escribir lecturas, generar y corregir preguntas, re-explicar y hacer de tutor. No llama a `study.py` ni decide transiciones. |
 
-Actores futuros (ver diagrama futuro): Campus Virtual UTN FRSF (MCP), otros agentes/modelos locales, servicio en la nube de SmartTutor.
+Actores futuros (ver diagrama futuro): campus virtual Moodle (MCP de Moodle), otros agentes/modelos locales, servicio en la nube de SmartTutor.
 
 ## Catálogo de casos de uso (v1)
 
@@ -141,8 +141,8 @@ Ver `diagrama-casos-de-uso-futuro`. Sin ficha completa hasta que entren al alcan
 
 | ID | Caso de uso | Fuente |
 |---|---|---|
-| CU-F1 | Importar material desde el campus | ROADMAP: campus MCP (contenidos y descarga) |
-| CU-F2 | Consultar fechas de parciales en el campus | ROADMAP: campus MCP (fechas de parciales) |
+| CU-F1 | Importar material desde el campus | ROADMAP: MCP de Moodle (contenidos y descarga) |
+| CU-F2 | Consultar fechas de parciales en el campus | ROADMAP: MCP de Moodle (fechas de parciales) |
 | CU-F3 | Elegir agente o modelo | ROADMAP: Codex, modelos locales, MCP de la app |
 | CU-F4 | Sincronizar unidades de estudio en la nube | ROADMAP largo plazo: 10 GB por cuenta |
 | CU-F5 | Gestionar suscripción al modelo hospedado | ROADMAP largo plazo: 5 a 10 USD/mes |

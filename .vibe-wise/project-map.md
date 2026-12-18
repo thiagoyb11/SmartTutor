@@ -12,9 +12,16 @@ SmartTutor: an app that acts as a shell around a coding agent, turning it into a
 - Calendar with exam dates linked to subject and study-material folder.
 - Study-cycle behavior follows study-skills as the reference (learner decision): one revancha; if failed, learner chooses reread or continue with `[!]`.
 - Agent guardrails: agent must stay within app scope; minimize jailbreak risk.
-- Later: other agents (Codex, local models), app MCP, optional UTN FRSF campus MCP integration.
+- Later: other agents (Codex, local models), app MCP, optional campus integration through the Moodle MCP (see Campus integration).
 - Long term: subscription-hosted model, cloud storage (10 GB), mobile apps.
 - LangChain (learner, 2026-12-17): a local-model adapter would be a learning project, not a product priority. The future web version (about a $6 subscription) would use API models with its own agent built on LangChain/LangGraph. Profit is secondary to the project itself (e.g. presenting at CONNEISI). Details and unconfirmed proposals: ROADMAP.md, "Planes a futuro con LangChain".
+
+## Campus integration (learner, 2026-12-18)
+- Learner decision: the campus MCP for the app is the Moodle MCP fork github.com/thiagoyb11/moodle-mcp (fork of loyaniu/moodle-mcp, Python). It replaces the learner's own UTNFRSF-CampusVirtual-MCP (Lightpanda scraping). It uses Moodle's official web services API with the mobile-app token (obtained with username and password via login/token.php), so it works on any Moodle with the mobile app enabled; verified on UTN FRSF (Moodle 4.5, 442 functions enabled).
+- Learner: no assignment submission needed (study tool). Learner discarded a vector DB / LangChain similarity search for the campus guide; semantic search over course materials stays only as a possible future idea (AI suggestion).
+- Fork additions (learner-confirmed checkpoint, 2026-12-17): section summaries and module descriptions, folder descriptions, forum discussions with replies, monthly calendar, config fallback in ~/.config/moodle-mcp/.env; packaged as a Claude Code plugin with the /campus-init skill (adapted from the old repo), guides per year in ~/.config/moodle-mcp/campus/<año>/ (learner), plus a batch mode for campuses with many courses (learner request).
+- Measured: downloading TP5 of Análisis Numérico (3 files, 10.6 MB) took ~9 s vs more than 1 min with the old MCP (learner's recollection, not measured under the same conditions). Moodle docs state no web-service rate limit; the 429s seen before likely came from the campus server.
+- Open: upstream has no license (personal use is fine; redistribution with the app needs the author to add one). Fork changes are uncommitted on branch feat/campus-init.
 
 ## Language (learner, 2026-12-14)
 Agent reasoning may stay in English (shown as is in the init trace); the agent's final output must be in the language the student chooses. Language is chosen in the app's Configuración; changing it changes every UI component and the language set in the skills' config. Not built initially: everything starts in Spanish (learner).

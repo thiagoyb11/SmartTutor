@@ -693,7 +693,7 @@ No entran en este backlog. Se listan para no perderlos.
 
 | Ítem | Fuente |
 |---|---|
-| CU-F1 Importar material desde el campus (MCP UTN FRSF) | ROADMAP, diagrama futuro |
+| CU-F1 Importar material desde el campus (MCP de Moodle) | ROADMAP, diagrama futuro |
 | CU-F2 Consultar fechas de parciales en el campus | ROADMAP, diagrama futuro |
 | CU-F3 Elegir agente o modelo (Codex, modelos locales, MCP de la app) | ROADMAP, diagrama futuro |
 | CU-F4 Sincronizar unidades de estudio en la nube (10 GB por cuenta) | ROADMAP, a largo plazo |
